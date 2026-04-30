@@ -1,0 +1,126 @@
+# Minimal supermarket configuration for quick testing
+# 最小商超配置 - 用于快速逻辑验证
+
+zones: 3
+shelves: 5
+products: 10
+max_customers: 2
+robot_start_position: entrance
+robot_start_battery: 100.0
+
+# Zone definitions
+zone_definitions:
+  - id: entrance
+    name: 入口区
+    type: entrance
+    bounds:
+      min: {x: 0, y: 0}
+      max: {x: 5, y: 5}
+    shelves: []
+
+  - id: aisle_A
+    name: A货架区
+    type: aisle
+    bounds:
+      min: {x: 5, y: 0}
+      max: {x: 20, y: 10}
+    shelves: [A1, A2, A3]
+
+  - id: charging
+    name: 充电站
+    type: charging
+    bounds:
+      min: {x: 0, y: 5}
+      max: {x: 5, y: 10}
+    shelves: []
+
+# Named locations
+named_locations:
+  entrance:
+    x: 2.5
+    y: 2.5
+    zone: entrance
+  charging_station:
+    x: 2.5
+    y: 7.5
+    zone: charging
+  service_desk:
+    x: 2.5
+    y: 4.0
+    zone: entrance
+
+# Shelf definitions
+shelf_definitions:
+  - id: A1
+    zone_id: aisle_A
+    position: {x: 7, y: 5}
+    category: dairy
+    num_slots: 5
+    slot_heights: [low, low, middle, middle, high]
+
+  - id: A2
+    zone_id: aisle_A
+    position: {x: 10, y: 5}
+    category: snacks
+    num_slots: 5
+    slot_heights: [low, middle, middle, high, high]
+
+  - id: A3
+    zone_id: aisle_A
+    position: {x: 13, y: 5}
+    category: beverages
+    num_slots: 5
+    slot_heights: [low, low, middle, high, high]
+
+# Product definitions
+product_definitions:
+  # Dairy (A1)
+  - sku: milk_001
+    name: 纯牛奶
+    category: dairy
+    shelf_id: A1
+    slot_index: 0
+    quantity: 10
+    price: 6.5
+
+  - sku: milk_002
+    name: 酸奶
+    category: dairy
+    shelf_id: A1
+    slot_index: 1
+    quantity: 8
+    price: 5.0
+
+  # Snacks (A2)
+  - sku: chips_001
+    name: 薯片
+    category: snacks
+    shelf_id: A2
+    slot_index: 0
+    quantity: 15
+    price: 8.0
+
+  - sku: cookies_001
+    name: 饼干
+    category: snacks
+    shelf_id: A2
+    slot_index: 2
+    quantity: 12
+    price: 12.0
+
+  # Beverages (A3)
+  - sku: water_001
+    name: 矿泉水
+    category: beverages
+    shelf_id: A3
+    slot_index: 0
+    quantity: 20
+    price: 2.0
+
+  - sku: cola_001
+    name: 可乐
+    category: beverages
+    shelf_id: A3
+    slot_index: 1
+    quantity: 15
+    price: 3.5

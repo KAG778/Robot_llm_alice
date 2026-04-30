@@ -1,0 +1,32 @@
+# tests/fixtures/scenarios/fetch_object_slip_replan.yaml
+
+name: fetch_object_slip_replan
+description: 取物时滑动失败，触发 replan
+
+instruction:
+  type: text
+  content: "拿那个蓝色盒子给我"
+  session_id: "test_slip_001"
+
+initial_physical_state:
+  robot_x: 0.0
+  robot_y: 0.0
+  robot_z: 0.0
+  gripper_width: 0.08
+  gripper_holding: false
+
+execution:
+  monitor_mode_id: 1
+  step_monitor_overrides:
+    2: 2  # 抓取步骤用 MODE_GRASP
+  step_scenarios:
+    2:
+      scenario: slip_detected
+      slip_value: 0.15
+
+expected:
+  final_status: FAILED
+  failure_step: 2
+  failure_type: slip_detected
+  escalation_generated: true
+  escalation_suggested_action: REPLAN

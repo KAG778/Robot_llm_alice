@@ -1,0 +1,33 @@
+{
+  "ID": "",
+  "task_id": "T1",
+  "skills": [
+    {
+      "skill_id": 1,
+      "params": {
+        "target": "$person_workstation"
+      }
+    },
+    {
+      "skill_id": 4,
+      "params": {
+        "template_id": "2"
+      }
+    },
+    {
+      "skill_id": 1,
+      "params": {
+        "target": [
+          10.5,
+          8.2
+        ]
+      }
+    },
+    {
+      "skill_id": 4,
+      "params": {
+        "template_id": "3"
+      }
+    }
+  ]
+}

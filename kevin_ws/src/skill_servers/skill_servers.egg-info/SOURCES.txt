@@ -1,0 +1,14 @@
+package.xml
+setup.py
+resource/skill_servers
+skill_servers/__init__.py
+skill_servers/mock_nav_server.py
+skill_servers/nav_server.py
+skill_servers/talk_server.py
+skill_servers.egg-info/PKG-INFO
+skill_servers.egg-info/SOURCES.txt
+skill_servers.egg-info/dependency_links.txt
+skill_servers.egg-info/entry_points.txt
+skill_servers.egg-info/requires.txt
+skill_servers.egg-info/top_level.txt
+skill_servers.egg-info/zip-safe

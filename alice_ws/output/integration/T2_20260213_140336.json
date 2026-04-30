@@ -1,0 +1,22 @@
+{
+  "task_id": "T2",
+  "task_type": "CHARGE",
+  "raw_text": "然后去充电",
+  "timestamp": "2026-02-13T14:03:36.163684",
+  "skills": [
+    {
+      "step": "S1",
+      "skill_id": 7,
+      "skill_name": "ReturnCharge",
+      "skill_type": "return_charge",
+      "params": {},
+      "dependencies": []
+    }
+  ],
+  "execution_order": [
+    "S1"
+  ],
+  "dependencies": [],
+  "template_used": "return_to_charge",
+  "confidence": 0.5186999999999999
+}

@@ -1,0 +1,4 @@
+[console_scripts]
+mock_nav_server = skill_servers.mock_nav_server:main
+nav_server = skill_servers.nav_server:main
+talk_server = skill_servers.talk_server:main

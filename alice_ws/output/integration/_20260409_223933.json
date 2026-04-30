@@ -1,0 +1,12 @@
+{
+  "ID": "",
+  "task_id": "",
+  "skills": [
+    {
+      "skill_id": 4,
+      "params": {
+        "dynamic_template": "机器人无法获取或告知当前时间"
+      }
+    }
+  ]
+}

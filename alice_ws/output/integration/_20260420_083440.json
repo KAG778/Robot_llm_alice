@@ -1,0 +1,12 @@
+{
+  "ID": "",
+  "task_id": "",
+  "skills": [
+    {
+      "skill_id": 4,
+      "params": {
+        "dynamic_template": "指令不明确，无法理解具体任务目标"
+      }
+    }
+  ]
+}

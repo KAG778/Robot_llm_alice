@@ -1,0 +1,175 @@
+# brain/knowledge/data/vlm_prompts.yaml
+# VLM Prompt 模板库 - 提供视觉定位的 prompt 配置
+#
+# 用途: LOCALIZE skill 的 vlm_config 参数
+# 维护说明: 新增 prompt 模板时，需要在 VLM 服务端同步测试
+
+# ==================== 抓取定位 Prompt ====================
+locate_for_grasp:
+  id: "locate_for_grasp"
+  name: "抓取定位"
+  description: "用于抓取前的精确物体定位，需要输出 BBox"
+  prompt_template: |
+    请在图像中定位 {entity}。
+    要求：
+    1. 输出物体的边界框 (BBox) 坐标 [x_min, y_min, x_max, y_max]
+    2. 输出物体中心点的 3D 坐标估计
+    3. 评估物体的抓取可行性
+    4. 如果有多个匹配物体，选择最容易抓取的那个
+  output_format:
+    bbox: [x_min, y_min, x_max, y_max]
+    center_3d: [x, y, z]
+    graspable: true/false
+    confidence: 0.0-1.0
+  default_params:
+    confidence_threshold: 0.85
+    max_attempts: 3
+    timeout: 5.0
+
+# ==================== 放置定位 Prompt ====================
+locate_for_release:
+  id: "locate_for_release"
+  name: "放置定位"
+  description: "用于放置物体前的目标位置定位"
+  prompt_template: |
+    请在图像中定位适合放置 {entity} 的位置。
+    要求：
+    1. 找到平坦、稳定的放置表面
+    2. 输出放置点的 3D 坐标
+    3. 确保放置区域无障碍物
+    4. 评估放置的安全性
+  output_format:
+    release_point: [x, y, z]
+    surface_normal: [nx, ny, nz]
+    clearance: true/false
+    confidence: 0.0-1.0
+  default_params:
+    confidence_threshold: 0.8
+    max_attempts: 2
+    timeout: 3.0
+
+# ==================== 验证定位 Prompt ====================
+locate_for_verify:
+  id: "locate_for_verify"
+  name: "验证定位"
+  description: "用于验证物体状态或位置"
+  prompt_template: |
+    请在图像中确认 {entity} 的状态。
+    要求：
+    1. 确认物体是否存在
+    2. 确认物体位置是否正确
+    3. 检查物体状态（完好/损坏）
+    4. 输出置信度评分
+  output_format:
+    exists: true/false
+    position_correct: true/false
+    status: "intact/damaged/unknown"
+    confidence: 0.0-1.0
+  default_params:
+    confidence_threshold: 0.7
+    max_attempts: 2
+    timeout: 3.0
+
+# ==================== 扫描定位 Prompt ====================
+locate_for_scan:
+  id: "locate_for_scan"
+  name: "扫描定位"
+  description: "用于区域扫描，识别多个物体"
+  prompt_template: |
+    请扫描图像中的所有 {entity}。
+    要求：
+    1. 列出所有匹配的物体
+    2. 为每个物体输出 BBox 和位置
+    3. 统计物体数量
+    4. 标注每个物体的状态
+  output_format:
+    objects:
+      - bbox: [x_min, y_min, x_max, y_max]
+        center_3d: [x, y, z]
+        status: "normal/abnormal"
+        confidence: 0.0-1.0
+    total_count: int
+  default_params:
+    confidence_threshold: 0.6
+    max_attempts: 1
+    timeout: 8.0
+
+# ==================== 人员定位 Prompt ====================
+locate_person:
+  id: "locate_person"
+  name: "人员定位"
+  description: "用于定位人员位置"
+  prompt_template: |
+    请在图像中定位人员。
+    要求：
+    1. 检测图像中的人
+    2. 输出人员位置的 BBox
+    3. 估计人员朝向
+    4. 判断人员是否在关注机器人
+  output_format:
+    person_bbox: [x_min, y_min, x_max, y_max]
+    position_3d: [x, y, z]
+    facing_robot: true/false
+    attention: true/false
+    confidence: 0.0-1.0
+  default_params:
+    confidence_threshold: 0.8
+    max_attempts: 2
+    timeout: 3.0
+
+# ==================== 开关定位 Prompt ====================
+locate_switch:
+  id: "locate_switch"
+  name: "开关定位"
+  description: "用于定位墙面开关"
+  prompt_template: |
+    请在图像中定位 {entity} 开关。
+    要求：
+    1. 找到墙面上的开关
+    2. 输出开关的精确 BBox
+    3. 识别开关类型（翘板/触摸/按钮）
+    4. 判断当前开关状态（开/关）
+  output_format:
+    switch_bbox: [x_min, y_min, x_max, y_max]
+    switch_center: [x, y, z]
+    switch_type: "rocker/touch/button"
+    current_state: "on/off/unknown"
+    confidence: 0.0-1.0
+  default_params:
+    confidence_threshold: 0.9
+    max_attempts: 3
+    timeout: 5.0
+
+# ==================== 通用定位 Prompt ====================
+locate_generic:
+  id: "locate_generic"
+  name: "通用定位"
+  description: "通用物体定位模板"
+  prompt_template: |
+    请在图像中定位 {entity}。
+    输出物体的边界框和 3D 位置估计。
+  output_format:
+    bbox: [x_min, y_min, x_max, y_max]
+    center_3d: [x, y, z]
+    confidence: 0.0-1.0
+  default_params:
+    confidence_threshold: 0.7
+    max_attempts: 2
+    timeout: 5.0
+
+# ==================== Prompt 选择规则 ====================
+selection_rules:
+  # 根据后续 skill 选择 prompt
+  successor_mapping:
+    grasp: "locate_for_grasp"
+    release: "locate_for_release"
+    verify: "locate_for_verify"
+    scan: "locate_for_scan"
+    default: "locate_generic"
+
+  # 根据实体类型选择 prompt
+  entity_mapping:
+    person: "locate_person"
+    switch: "locate_switch"
+    light: "locate_switch"
+    default: "locate_generic"

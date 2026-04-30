@@ -1,0 +1,240 @@
+# brain/knowledge/data/grasp_policies.yaml
+# 抓取策略知识库 - 提供不同物体的抓取策略配置
+#
+# 用途: GRASP skill 的 object_policy 参数
+# 维护说明: 新增物体策略时，需要在 ROS 层同步配置对应的执行逻辑
+
+# ==================== 容器类抓取策略 ====================
+container_policies:
+  cup_grasp_v1:
+    id: "cup_grasp_v1"
+    name: "杯子抓取策略"
+    target_objects: ["杯子", "茶杯", "水杯", "马克杯", "咖啡杯"]
+    gripper_config:
+      approach_direction: "top"       # 从上方接近
+      grip_force: 0.6                 # 抓取力度 (0-1)
+      grip_width: 0.08                # 夹爪开合宽度 (米)
+      pre_grasp_height: 0.15          # 预抓取高度 (米)
+    motion_config:
+      approach_speed: 0.1             # 接近速度 (m/s)
+      lift_height: 0.10               # 抬起高度 (米)
+      lift_speed: 0.05                # 抬起速度 (m/s)
+    safety:
+      max_weight: 0.5                 # 最大重量 (kg)
+      fragile_mode: false
+    notes: "适用于标准陶瓷/塑料杯子"
+
+  glass_cup_grasp_v1:
+    id: "glass_cup_grasp_v1"
+    name: "玻璃杯抓取策略"
+    target_objects: ["玻璃杯", "玻璃水杯"]
+    gripper_config:
+      approach_direction: "top"
+      grip_force: 0.4                 # 较轻力度，防止碎裂
+      grip_width: 0.08
+      pre_grasp_height: 0.15
+    motion_config:
+      approach_speed: 0.05            # 较慢接近
+      lift_height: 0.08
+      lift_speed: 0.03                # 较慢抬起
+    safety:
+      max_weight: 0.4
+      fragile_mode: true              # 易碎模式
+    notes: "易碎物品，需要轻柔操作"
+
+  bottle_grasp_v1:
+    id: "bottle_grasp_v1"
+    name: "瓶子抓取策略"
+    target_objects: ["瓶子", "水瓶", "矿泉水瓶", "饮料瓶"]
+    gripper_config:
+      approach_direction: "side"      # 从侧面接近
+      grip_force: 0.5
+      grip_width: 0.07
+      pre_grasp_height: 0.12
+    motion_config:
+      approach_speed: 0.1
+      lift_height: 0.12
+      lift_speed: 0.05
+    safety:
+      max_weight: 0.6
+      fragile_mode: false
+    notes: "侧面抓取更稳定"
+
+  thermos_grasp_v1:
+    id: "thermos_grasp_v1"
+    name: "保温杯抓取策略"
+    target_objects: ["保温杯", "保温瓶", "保温壶"]
+    gripper_config:
+      approach_direction: "side"
+      grip_force: 0.7                 # 较大力度，保温杯较重
+      grip_width: 0.08
+      pre_grasp_height: 0.15
+    motion_config:
+      approach_speed: 0.08
+      lift_height: 0.10
+      lift_speed: 0.04
+    safety:
+      max_weight: 0.9
+      fragile_mode: false
+    notes: "保温杯较重，需要较大抓取力"
+
+# ==================== 办公用品抓取策略 ====================
+office_policies:
+  folder_grasp_v1:
+    id: "folder_grasp_v1"
+    name: "文件夹抓取策略"
+    target_objects: ["文件夹", "文件", "资料夹", "档案夹"]
+    gripper_config:
+      approach_direction: "top"
+      grip_force: 0.3                 # 轻柔抓取
+      grip_width: 0.05
+      pre_grasp_height: 0.10
+    motion_config:
+      approach_speed: 0.1
+      lift_height: 0.08
+      lift_speed: 0.05
+    safety:
+      max_weight: 0.5
+      fragile_mode: false
+    notes: "平面物体，从上方夹取"
+
+  book_grasp_v1:
+    id: "book_grasp_v1"
+    name: "书本抓取策略"
+    target_objects: ["书", "书本", "书籍", "笔记本", "本子"]
+    gripper_config:
+      approach_direction: "side"
+      grip_force: 0.5
+      grip_width: 0.04
+      pre_grasp_height: 0.10
+    motion_config:
+      approach_speed: 0.1
+      lift_height: 0.10
+      lift_speed: 0.05
+    safety:
+      max_weight: 0.8
+      fragile_mode: false
+    notes: "从侧面夹取书脊"
+
+  pen_holder_grasp_v1:
+    id: "pen_holder_grasp_v1"
+    name: "笔筒抓取策略"
+    target_objects: ["笔筒", "笔桶"]
+    gripper_config:
+      approach_direction: "side"
+      grip_force: 0.5
+      grip_width: 0.08
+      pre_grasp_height: 0.12
+    motion_config:
+      approach_speed: 0.08
+      lift_height: 0.12
+      lift_speed: 0.04
+    safety:
+      max_weight: 0.5
+      fragile_mode: false
+    notes: "注意内部物品可能掉落"
+
+# ==================== 盒子类抓取策略 ====================
+box_policies:
+  small_box_grasp_v1:
+    id: "small_box_grasp_v1"
+    name: "小盒子抓取策略"
+    target_objects: ["小盒子", "小箱子"]
+    gripper_config:
+      approach_direction: "top"
+      grip_force: 0.5
+      grip_width: 0.12
+      pre_grasp_height: 0.12
+    motion_config:
+      approach_speed: 0.1
+      lift_height: 0.10
+      lift_speed: 0.05
+    safety:
+      max_weight: 0.5
+      fragile_mode: false
+    notes: "从上方两侧夹取"
+
+  medium_box_grasp_v1:
+    id: "medium_box_grasp_v1"
+    name: "中盒子抓取策略"
+    target_objects: ["盒子", "中盒子", "中箱子"]
+    gripper_config:
+      approach_direction: "side"
+      grip_force: 0.6
+      grip_width: 0.15
+      pre_grasp_height: 0.15
+    motion_config:
+      approach_speed: 0.08
+      lift_height: 0.12
+      lift_speed: 0.04
+    safety:
+      max_weight: 1.0
+      fragile_mode: false
+    notes: "从侧面夹取"
+
+# ==================== 食品类抓取策略 ====================
+food_policies:
+  fruit_grasp_v1:
+    id: "fruit_grasp_v1"
+    name: "水果抓取策略"
+    target_objects: ["苹果", "香蕉", "橙子", "梨"]
+    gripper_config:
+      approach_direction: "top"
+      grip_force: 0.3                 # 轻柔，防止损伤
+      grip_width: 0.10
+      pre_grasp_height: 0.10
+    motion_config:
+      approach_speed: 0.05
+      lift_height: 0.08
+      lift_speed: 0.03
+    safety:
+      max_weight: 0.3
+      fragile_mode: true
+    notes: "易损物品，轻柔操作"
+
+  snack_grasp_v1:
+    id: "snack_grasp_v1"
+    name: "零食袋抓取策略"
+    target_objects: ["零食袋", "零食", "小食"]
+    gripper_config:
+      approach_direction: "top"
+      grip_force: 0.3
+      grip_width: 0.12
+      pre_grasp_height: 0.10
+    motion_config:
+      approach_speed: 0.1
+      lift_height: 0.10
+      lift_speed: 0.05
+    safety:
+      max_weight: 0.3
+      fragile_mode: false
+    notes: "软包装，轻柔抓取"
+
+# ==================== 默认策略 ====================
+default_policy:
+  id: "default_grasp_v1"
+  name: "默认抓取策略"
+  gripper_config:
+    approach_direction: "top"
+    grip_force: 0.5
+    grip_width: 0.10
+    pre_grasp_height: 0.12
+  motion_config:
+    approach_speed: 0.08
+    lift_height: 0.10
+    lift_speed: 0.04
+  safety:
+    max_weight: 0.5
+    fragile_mode: false
+  notes: "未知物体使用默认策略"
+
+# ==================== 策略别名映射 ====================
+aliases:
+  "杯子": "cup_grasp_v1"
+  "玻璃杯": "glass_cup_grasp_v1"
+  "瓶子": "bottle_grasp_v1"
+  "保温杯": "thermos_grasp_v1"
+  "文件夹": "folder_grasp_v1"
+  "书": "book_grasp_v1"
+  "盒子": "medium_box_grasp_v1"
+  "苹果": "fruit_grasp_v1"

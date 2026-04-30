@@ -1,0 +1,12 @@
+{
+  "ID": "",
+  "task_id": "",
+  "skills": [
+    {
+      "skill_id": 4,
+      "params": {
+        "dynamic_template": "机器人无法引导或带领人员，仅能导航到预定义位置"
+      }
+    }
+  ]
+}

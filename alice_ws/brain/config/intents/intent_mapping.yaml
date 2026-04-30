@@ -1,0 +1,60 @@
+# 谓语动词 → 意图类型映射
+
+predicate_intent_map:
+  # fetch_object
+  拿: fetch_object
+  取: fetch_object
+  递: fetch_object
+  拿来: fetch_object
+  拿过来: fetch_object
+  给我: fetch_object
+
+  # release_object
+  放: release_object
+  放下: release_object
+  扔: release_object
+  丢: release_object
+
+  # navigate
+  去: navigate
+  走: navigate
+  到: navigate
+  过来: navigate
+
+  # open_door / close_door
+  开: open_door
+  打开: open_door
+  关: close_door
+  关闭: close_door
+
+  # stop
+  停: stop
+  别动: stop
+  急停: stop
+  停止: stop
+
+# 意图优先级（数值越小优先级越高）
+intent_priority:
+  emergency: 0
+  stop: 0
+  release_object: 1
+  fetch_object: 2
+  open_door: 2
+  close_door: 2
+  navigate: 2
+  query: 3
+  unknown: 3
+
+# 意图 → RAG 路由映射
+intent_rag_routing:
+  fetch_object: ["sop", "safety", "ontology"]
+  release_object: ["sop", "safety"]
+  move_object: ["sop", "safety", "ontology"]
+  navigate: ["sop", "semantic"]
+  follow: ["sop", "safety"]
+  open_door: ["sop", "safety"]
+  close_door: ["sop", "safety"]
+  stop: ["safety"]
+  emergency: ["safety"]
+  query: ["semantic", "ontology"]
+  unknown: ["semantic"]

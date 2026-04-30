@@ -1,0 +1,146 @@
+{
+  "task_id": "T1",
+  "task_type": "DELIVERY",
+  "raw_text": "把杯子拿给张三",
+  "timestamp": "2026-02-12T16:07:16.135538",
+  "skills": [
+    {
+      "step": "S1",
+      "skill_id": 1,
+      "skill_name": "Nav",
+      "skill_type": "nav",
+      "params": {
+        "target": "$item_area"
+      },
+      "dependencies": []
+    },
+    {
+      "step": "S2",
+      "skill_id": 2,
+      "skill_name": "Localize",
+      "skill_type": "localize",
+      "params": {
+        "entity": "杯子",
+        "object_height": 0.12,
+        "vlm_config": {
+          "prompt_template": "locate_for_grasp",
+          "entity": "杯子",
+          "confidence_threshold": 0.85,
+          "max_attempts": 3,
+          "timeout": 5.0
+        },
+        "successor_context": "grasp"
+      },
+      "dependencies": [
+        "S1"
+      ]
+    },
+    {
+      "step": "S3",
+      "skill_id": 3,
+      "skill_name": "Grasp",
+      "skill_type": "grasp",
+      "params": {
+        "object_policy": "cup_grasp_v1"
+      },
+      "dependencies": [
+        "S2"
+      ]
+    },
+    {
+      "step": "S4",
+      "skill_id": 1,
+      "skill_name": "Nav",
+      "skill_type": "nav",
+      "params": {
+        "target": [
+          10.5,
+          8.2
+        ]
+      },
+      "dependencies": [
+        "S3"
+      ]
+    },
+    {
+      "step": "S5",
+      "skill_id": 4,
+      "skill_name": "Talk",
+      "skill_type": "talk",
+      "params": {
+        "template_id": "1"
+      },
+      "dependencies": [
+        "S4"
+      ]
+    },
+    {
+      "step": "S6",
+      "skill_id": 2,
+      "skill_name": "Localize",
+      "skill_type": "localize",
+      "params": {
+        "entity": "桌面空白区域",
+        "vlm_config": {
+          "prompt_template": "locate_for_release",
+          "entity": "桌面空白区域",
+          "confidence_threshold": 0.8,
+          "max_attempts": 2,
+          "timeout": 3.0
+        },
+        "successor_context": "release",
+        "object_height": 0.1
+      },
+      "dependencies": [
+        "S5"
+      ]
+    },
+    {
+      "step": "S7",
+      "skill_id": 5,
+      "skill_name": "Release",
+      "skill_type": "release",
+      "params": {},
+      "dependencies": [
+        "S6"
+      ]
+    }
+  ],
+  "execution_order": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7"
+  ],
+  "dependencies": [
+    [
+      "S1",
+      "S2"
+    ],
+    [
+      "S2",
+      "S3"
+    ],
+    [
+      "S3",
+      "S4"
+    ],
+    [
+      "S4",
+      "S5"
+    ],
+    [
+      "S5",
+      "S6"
+    ],
+    [
+      "S6",
+      "S7"
+    ]
+  ],
+  "template_used": "standard_delivery",
+  "confidence": 0.5177249999999999
+}

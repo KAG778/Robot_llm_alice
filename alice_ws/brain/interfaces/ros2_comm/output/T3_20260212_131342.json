@@ -1,0 +1,24 @@
+{
+  "task_id": "T3",
+  "task_type": "SWITCH_CONTROL",
+  "raw_text": "关灯",
+  "timestamp": "2026-02-12T13:13:42.036835",
+  "skills": [
+    {
+      "step": "S1",
+      "skill_id": 6,
+      "skill_name": "TurnOffLight",
+      "skill_type": "turn_off_light",
+      "params": {
+        "switch_id": "办公室灯"
+      },
+      "dependencies": []
+    }
+  ],
+  "execution_order": [
+    "S1"
+  ],
+  "dependencies": [],
+  "template_used": "turn_off_light",
+  "confidence": 0.9262499999999999
+}

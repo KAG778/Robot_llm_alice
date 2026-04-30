@@ -1,0 +1,12 @@
+{
+  "ID": "",
+  "task_id": "",
+  "skills": [
+    {
+      "skill_id": 4,
+      "params": {
+        "dynamic_template": "不支持的任务类型: MAINTENANCE"
+      }
+    }
+  ]
+}

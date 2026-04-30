@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.19, pytest-9.0.2, pluggy-1.6.0 -- /home/hhs/miniconda3/bin/python
+cachedir: .pytest_cache
+rootdir: /home/hhs/workspace/projects/alice_ws
+plugins: launch-testing-1.0.13, ament-lint-0.12.14, ament-copyright-0.12.14, launch-pytest-1.0.13, asyncio-1.3.0, typeguard-4.4.1
+asyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 14 items
+
+tests/test_intent_parser.py::TestIntentParserNode::test_fallback_parse_without_llm PASSED [  7%]
+tests/test_intent_parser.py::TestIntentParserNode::test_fallback_parse_returns_locate_type PASSED [ 14%]
+tests/test_intent_parser.py::TestIntentParserNode::test_none_instruction_returns_none PASSED [ 21%]
+tests/test_intent_parser.py::TestIntentParserNode::test_post_stores_result_in_shared PASSED [ 28%]
+tests/test_context_selector.py::TestContextSelectorNode::test_fallback_select_for_locate_intent PASSED [ 35%]
+tests/test_context_selector.py::TestContextSelectorNode::test_fallback_select_for_grasp_intent PASSED [ 42%]
+tests/test_context_selector.py::TestContextSelectorNode::test_fallback_select_for_move_intent PASSED [ 50%]
+tests/test_context_selector.py::TestContextSelectorNode::test_empty_intent_sequence_returns_empty_selection PASSED [ 57%]
+tests/test_context_selector.py::TestContextSelectorNode::test_post_stores_result_in_shared PASSED [ 64%]
+tests/test_world_context_injector.py::TestWorldContextInjectorNode::test_extract_entities_from_intents PASSED [ 71%]
+tests/test_world_context_injector.py::TestWorldContextInjectorNode::test_basic_execution_without_ports PASSED [ 78%]
+tests/test_world_context_injector.py::TestWorldContextInjectorNode::test_none_intent_sequence_returns_none PASSED [ 85%]
+tests/test_world_context_injector.py::TestWorldContextInjectorNode::test_post_stores_result_in_shared PASSED [ 92%]
+tests/test_world_context_injector.py::TestWorldContextInjectorNode::test_concurrent_execution PASSED [100%]
+
+=============================== warnings summary ===============================
+brain/schemas/shared_state.py:35
+brain/schemas/shared_state.py:48
+  Warning: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 14 passed, 2 warnings in 0.04s ========================

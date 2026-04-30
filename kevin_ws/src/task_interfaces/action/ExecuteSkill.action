@@ -1,0 +1,12 @@
+# Goal
+string skill_name
+KeyValue[] params
+---
+# Result
+bool success
+string result_data
+string error_message
+---
+# Feedback
+string status
+float32 progress
