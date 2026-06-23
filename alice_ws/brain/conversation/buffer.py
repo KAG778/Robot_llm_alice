@@ -1,6 +1,7 @@
 """Conversation buffer with sliding window and LLM summarization."""
 from __future__ import annotations
 
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -29,6 +30,7 @@ class ConversationBuffer:
         self._summary: str = ""
         self._max_turns = max_turns
         self._keep_recent = keep_recent
+        self._lock = threading.RLock()
 
     @property
     def summary(self) -> str:
@@ -43,42 +45,49 @@ class ConversationBuffer:
         return len(self._messages)
 
     def add(self, speaker: str, content: str) -> None:
-        self._messages.append(ConvMessage(speaker=speaker, content=content))
+        with self._lock:
+            self._messages.append(ConvMessage(speaker=speaker, content=content))
 
     def get_messages(self) -> List[ConvMessage]:
-        return list(self._messages)
+        with self._lock:
+            return list(self._messages)
 
     def needs_summarization(self) -> bool:
-        return self.message_count >= self._max_turns
+        with self._lock:
+            return len(self._messages) >= self._max_turns
 
     def get_old_messages_for_summary(self) -> List[ConvMessage]:
-        if len(self._messages) <= self._keep_recent:
-            return []
-        return list(self._messages[:-self._keep_recent])
+        with self._lock:
+            if len(self._messages) <= self._keep_recent:
+                return []
+            return list(self._messages[:-self._keep_recent])
 
     def summarize_old(self, summary_text: str) -> None:
-        if len(self._messages) <= self._keep_recent:
-            return
-        if self._summary:
-            self._summary = self._summary + "\n\n" + summary_text
-        else:
-            self._summary = summary_text
-        self._messages = self._messages[-self._keep_recent:]
+        with self._lock:
+            if len(self._messages) <= self._keep_recent:
+                return
+            if self._summary:
+                self._summary = self._summary + "\n\n" + summary_text
+            else:
+                self._summary = summary_text
+            self._messages = self._messages[-self._keep_recent:]
 
     def to_chat_messages(self) -> List[Dict[str, str]]:
         """Convert to list of {role, content} dicts for LLM calls."""
-        result: List[Dict[str, str]] = []
-        if self._summary:
-            result.append({
-                "role": "system",
-                "content": f"[Conversation summary so far]: {self._summary}"
-            })
-        speaker_to_role = {"user": "user", "robot": "assistant", "system": "system"}
-        for msg in self._messages:
-            role = speaker_to_role.get(msg.speaker, "user")
-            result.append({"role": role, "content": msg.content})
-        return result
+        with self._lock:
+            result: List[Dict[str, str]] = []
+            if self._summary:
+                result.append({
+                    "role": "system",
+                    "content": f"[Conversation summary so far]: {self._summary}"
+                })
+            speaker_to_role = {"user": "user", "robot": "assistant", "system": "system"}
+            for msg in self._messages:
+                role = speaker_to_role.get(msg.speaker, "user")
+                result.append({"role": role, "content": msg.content})
+            return result
 
     def clear(self) -> None:
-        self._messages.clear()
-        self._summary = ""
+        with self._lock:
+            self._messages.clear()
+            self._summary = ""
