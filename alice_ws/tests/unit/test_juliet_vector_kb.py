@@ -1,8 +1,9 @@
 import sys
+import threading
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from brain.knowledge.juliet_vector_kb import JulietVectorKB
+from brain.knowledge.juliet_vector_kb import JulietVectorKB, get_juliet_kb
 
 
 def _kb():
@@ -34,3 +35,30 @@ def test_scenario_waic_allows_waic_entries():
 def test_no_match_returns_empty():
     kb = _kb()
     assert kb.search("量子色动力学公式推导", k=3, scenario="home") == []
+
+
+def test_get_juliet_kb_singleton_identity():
+    """8 concurrent threads must all get the exact same object (double-checked lock)."""
+    import brain.knowledge.juliet_vector_kb as _mod
+    # Reset singleton so the test exercises the construction path
+    original = _mod._SINGLETON
+    _mod._SINGLETON = None
+    results = []
+    barrier = threading.Barrier(8)
+
+    def _worker():
+        barrier.wait()  # all threads race together
+        results.append(get_juliet_kb())
+
+    threads = [threading.Thread(target=_worker) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    # Restore original singleton value (avoid polluting other tests)
+    _mod._SINGLETON = original
+
+    assert len(results) == 8
+    first = results[0]
+    assert all(r is first for r in results), "get_juliet_kb() returned different objects"

@@ -84,25 +84,31 @@ _CONV_BUFFER: Optional[ConversationBuffer] = None
 
 
 _MCP_POOL = None
+_MCP_POOL_LOCK = threading.Lock()
+_CONV_BUFFER_LOCK = threading.Lock()
 
 
 def _get_mcp_pool():
     global _MCP_POOL
     if _MCP_POOL is None:
-        try:
-            from brain.mcp.connection_pool import McpConnectionPool
-            _MCP_POOL = McpConnectionPool()
-            _MCP_POOL.start()
-            print("  [mcp] Connection pool started")
-        except Exception as e:
-            print(f"  [mcp] Pool init failed (no tools available): {e}")
+        with _MCP_POOL_LOCK:
+            if _MCP_POOL is None:
+                try:
+                    from brain.mcp.connection_pool import McpConnectionPool
+                    _MCP_POOL = McpConnectionPool()
+                    _MCP_POOL.start()
+                    print("  [mcp] Connection pool started")
+                except Exception as e:
+                    print(f"  [mcp] Pool init failed (no tools available): {e}")
     return _MCP_POOL
 
 
 def _get_conv_buffer() -> ConversationBuffer:
     global _CONV_BUFFER
     if _CONV_BUFFER is None:
-        _CONV_BUFFER = ConversationBuffer()
+        with _CONV_BUFFER_LOCK:
+            if _CONV_BUFFER is None:
+                _CONV_BUFFER = ConversationBuffer()
     return _CONV_BUFFER
 
 

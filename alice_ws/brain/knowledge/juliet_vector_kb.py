@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pathlib
+import threading
 from typing import Any, Dict, List, Optional
 
 import yaml
@@ -80,10 +81,13 @@ class JulietVectorKB:
 
 
 _SINGLETON: Optional[JulietVectorKB] = None
+_SINGLETON_LOCK = threading.Lock()
 
 
 def get_juliet_kb() -> JulietVectorKB:
     global _SINGLETON
     if _SINGLETON is None:
-        _SINGLETON = JulietVectorKB()
+        with _SINGLETON_LOCK:
+            if _SINGLETON is None:
+                _SINGLETON = JulietVectorKB()
     return _SINGLETON
