@@ -49,8 +49,6 @@ from brain.interfaces.ros2_comm import (
     RosTaskDispatch,
 )
 from brain.integration.ros2_comm_port import Ros2CommControllerPort
-from brain.nodes.l3.task_replanner import TaskReplannerNode
-from brain.nodes.l3.llm_task_replanner import LLMTaskReplannerNode
 from brain.llm.qwen_client import QwenChatClient
 from brain.integration.replan_helpers import (
     get_skills_from_index,
@@ -499,77 +497,6 @@ def _viz_pipeline():
                                   │ 全部完成 → List[ExecResult]  │
                                   └──────────────────────────────┘
     """)
-
-
-def _viz_task_dag(task_dag: TaskDAG):
-    """可视化 TaskDAG 结构
-
-    展示每个 TaskNode 的类型、动词、对象、置信度、是否已绑定 SkillDAG,
-    以及节点间的依赖关系。
-    """
-    print(f"\n    {_C.BOLD}TaskDAG{_C.END}  "
-          f"raw_input=\"{task_dag.raw_input}\"  "
-          f"nodes={len(task_dag.nodes)}")
-    print(f"    {'─' * 55}")
-
-    for tid, tn in task_dag.nodes.items():
-        deps = f" ← [{', '.join(tn.dependencies)}]" if tn.dependencies else ""
-        has_sdag = "✓" if tn.skill_dag else "✗"
-        print(f"    [{_C.Y}{tid}{_C.END}] "
-              f"{tn.task_type.value:18s} "
-              f"verb=\"{tn.verb}\"  "
-              f"objects={tn.objects}  "
-              f"conf={tn.confidence}  "
-              f"SkillDAG={has_sdag}{deps}")
-
-    # 打印依赖关系箭头
-    dep_nodes = [(tid, tn.dependencies)
-                 for tid, tn in task_dag.nodes.items() if tn.dependencies]
-    if dep_nodes:
-        print(f"\n    {_C.BOLD}依赖关系:{_C.END}")
-        for tid, deps in dep_nodes:
-            for d in deps:
-                print(f"      {d} ──→ {tid}")
-
-
-def _viz_skill_dag(skill_dag, title: str = ""):
-    """可视化 SkillDAG 结构
-
-    展示模板名、置信度、拓扑层级、每个 SkillNode 的类型和参数。
-    """
-    label = title or f"SkillDAG (task_id={skill_dag.task_id})"
-    print(f"\n    {_C.BOLD}{label}{_C.END}")
-    print(f"    {'─' * 55}")
-    _kv("template", skill_dag.template_used)
-    _kv("confidence", skill_dag.confidence)
-    _kv("nodes", len(skill_dag.nodes))
-    _kv("edges", len(skill_dag.edges))
-
-    # 按拓扑层级分组展示
-    levels = skill_dag._topological_levels()
-    print(f"\n    {_C.C}拓扑层级:{_C.END}")
-    for i, lvl in enumerate(levels):
-        nodes_str = "  ".join(
-            f"[{sid}] {_C.Y}{skill_dag.nodes[sid].skill_type.value}{_C.END}"
-            for sid in lvl
-        )
-        print(f"      L{i}: {nodes_str}")
-
-    # 每个节点的详细参数
-    print(f"\n    {_C.C}节点详情:{_C.END}")
-    for sid, node in skill_dag.nodes.items():
-        ps = json.dumps(node.params, ensure_ascii=False) if node.params else "{}"
-        dep_arrow = ""
-        if node.dependencies:
-            dep_arrow = f"  {_C.DIM}← [{', '.join(node.dependencies)}]{_C.END}"
-        print(f"      {_C.G}[{sid}]{_C.END} "
-              f"{node.skill_type.value:18s} "
-              f"params={ps}{dep_arrow}")
-
-    # 边列表
-    if skill_dag.edges:
-        edges_str = "  ".join(f"({f}→{t})" for f, t in skill_dag.edges)
-        print(f"\n    {_C.C}edges:{_C.END} {edges_str}")
 
 
 def _viz_dispatch(dispatch_data: dict, title: str = ""):

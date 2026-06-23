@@ -112,93 +112,6 @@ class TestFuzzyQuery:
             print(f"  - {hit.doc_id}: {hit.text[:50]}... (score={hit.score})")
 
 
-class TestSkillParamBinding:
-    """Skill 参数绑定测试"""
-
-    def test_localize_skill_params(self):
-        """测试 LOCALIZE skill 参数绑定"""
-        from brain.schemas.skill_dag import SkillDAG, SkillNode, SkillType
-        from brain.nodes.l1.skill_param_binder import SkillParamBinderNode
-
-        # 创建一个 LOCALIZE skill node (使用枚举值)
-        skill_node = SkillNode(
-            skill_id="loc_1",
-            skill_type=SkillType.LOCALIZE,
-            params={"entity": "杯子"},
-        )
-        skill_dag = SkillDAG(
-            task_id="test_task",
-            nodes={"loc_1": skill_node},
-            edges=[],
-        )
-
-        # 创建 binder 并绑定参数
-        binder = SkillParamBinderNode()
-        bound_count = binder._bind_knowledge_params(skill_dag)
-
-        print(f"LOCALIZE skill 参数绑定:")
-        print(f"  绑定数量: {bound_count}")
-        print(f"  绑定后参数: {skill_node.params}")
-
-        # 验证 object_height 被绑定
-        assert "object_height" in skill_node.params
-        assert skill_node.params["object_height"] == 0.12
-
-    def test_grasp_skill_params(self):
-        """测试 GRASP skill 参数绑定"""
-        from brain.schemas.skill_dag import SkillDAG, SkillNode, SkillType
-        from brain.nodes.l1.skill_param_binder import SkillParamBinderNode
-
-        skill_node = SkillNode(
-            skill_id="grasp_1",
-            skill_type=SkillType.GRASP,
-            params={"entity": "杯子"},
-        )
-        skill_dag = SkillDAG(
-            task_id="test_task",
-            nodes={"grasp_1": skill_node},
-            edges=[],
-        )
-
-        binder = SkillParamBinderNode()
-        bound_count = binder._bind_knowledge_params(skill_dag)
-
-        print(f"GRASP skill 参数绑定:")
-        print(f"  绑定数量: {bound_count}")
-        print(f"  绑定后参数: {skill_node.params}")
-
-        # 验证 object_policy 被绑定
-        if "object_policy" in skill_node.params:
-            print(f"  抓取策略: {skill_node.params['object_policy']}")
-
-    def test_nav_skill_params(self):
-        """测试 NAV skill 参数绑定"""
-        from brain.schemas.skill_dag import SkillDAG, SkillNode, SkillType
-        from brain.nodes.l1.skill_param_binder import SkillParamBinderNode
-
-        skill_node = SkillNode(
-            skill_id="nav_1",
-            skill_type=SkillType.NAV,
-            params={"target": "张三"},
-        )
-        skill_dag = SkillDAG(
-            task_id="test_task",
-            nodes={"nav_1": skill_node},
-            edges=[],
-        )
-
-        binder = SkillParamBinderNode()
-        bound_count = binder._bind_knowledge_params(skill_dag)
-
-        print(f"NAV skill 参数绑定:")
-        print(f"  绑定数量: {bound_count}")
-        print(f"  绑定后参数: {skill_node.params}")
-
-        # 验证 target 被替换为坐标
-        if skill_node.params.get("target") != "张三":
-            print(f"  目标位置: {skill_node.params['target']}")
-
-
 if __name__ == "__main__":
     print("=" * 60)
     print("知识库查询接口测试")
@@ -222,13 +135,6 @@ if __name__ == "__main__":
     test_fuzzy.test_fuzzy_query_object()
     test_fuzzy.test_fuzzy_query_switch()
     test_fuzzy.test_fuzzy_query_speech()
-
-    # 运行 Skill 参数绑定测试
-    print("\n--- Skill 参数绑定测试 ---")
-    test_binding = TestSkillParamBinding()
-    test_binding.test_localize_skill_params()
-    test_binding.test_grasp_skill_params()
-    test_binding.test_nav_skill_params()
 
     print("\n" + "=" * 60)
     print("测试完成!")
