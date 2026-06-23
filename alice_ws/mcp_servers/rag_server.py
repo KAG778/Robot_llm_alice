@@ -48,12 +48,32 @@ DASHSCOPE_BASE_URL = os.environ.get(
 MODEL = os.environ.get("RAG_MODEL", "qwen-plus")
 
 
+def _local_kb_answer(question: str, scenario: str = "home") -> "str | None":
+    """先查本地朱丽叶知识库，命中则返回事实文本，未命中返回 None。"""
+    try:
+        import sys, pathlib
+        _alice = pathlib.Path(__file__).resolve().parent.parent
+        if str(_alice) not in sys.path:
+            sys.path.insert(0, str(_alice))
+        from brain.knowledge.juliet_vector_kb import get_juliet_kb
+        hits = get_juliet_kb().search(question, k=2, scenario=scenario)
+        if not hits:
+            return None
+        return "；".join(h["text"] for h in hits)
+    except Exception:
+        return None
+
+
 @mcp.tool()
 def knowledge_query(question: str, context: str = "") -> str:
-    """Query the Qwen knowledge base for domain-specific information.
-    Use this tool for questions about specialized knowledge, technical topics,
-    or domain expertise that the LLM may not have in its training data.
-    """
+    """Query Juliet's local knowledge base first; fall back to Qwen if no local hit."""
+    import os as _os
+    scenario = _os.environ.get("JULIET_SCENARIO", "home").strip().lower()
+    if scenario not in ("home", "waic"):
+        scenario = "home"
+    local = _local_kb_answer(question, scenario)
+    if local:
+        return local
     try:
         system_prompt = (
             "You are a knowledgeable assistant with access to a comprehensive "
