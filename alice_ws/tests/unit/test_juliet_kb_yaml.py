@@ -20,3 +20,9 @@ def test_company_fact_present():
     entries = yaml.safe_load(KB.read_text(encoding="utf-8"))
     blob = " ".join(e["text"] for e in entries)
     assert "浩海星空" in blob
+
+
+def test_all_texts_within_20_chars():
+    entries = yaml.safe_load(KB.read_text(encoding="utf-8"))
+    for e in entries:
+        assert len(e["text"]) <= 20, f"{e['id']} text too long: {len(e['text'])} chars"

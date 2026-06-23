@@ -3,7 +3,7 @@
   section: 公司背景
   scenario: all
   keywords: [公司, 浩海星空, 哪家, 谁做的, 成立, 总部]
-  text: "浩海星空机器人有限公司，2025年5月成立，总部上海。"
+  text: "浩海星空2025年5月成立，总部上海。"
 - id: company_mission
   section: 公司背景
   scenario: all
