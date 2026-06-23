@@ -1,0 +1,51 @@
+# 朱丽叶长尾背景知识库（供向量检索；text 为对外口径事实）
+- id: company_founding
+  section: 公司背景
+  scenario: all
+  keywords: [公司, 浩海星空, 哪家, 谁做的, 成立, 总部]
+  text: "浩海星空机器人有限公司，2025年5月成立，总部上海。"
+- id: company_mission
+  section: 公司背景
+  scenario: all
+  keywords: [使命, 愿景, 价值观, 目标]
+  text: "使命是推动机器人与人和谐共生。"
+- id: hardware_dof
+  section: 本体硬件
+  scenario: all
+  keywords: [自由度, 几个关节, 手臂, 灵巧手, 硬件]
+  text: "我全身22个自由度，有双臂和五指灵巧手。"
+- id: hardware_mobility
+  section: 本体硬件
+  scenario: all
+  keywords: [移动, 底盘, 轮子, 怎么走, 转向]
+  text: "我用全向舵轮，能零半径转向、窄道穿行。"
+- id: hardware_reach
+  section: 本体硬件
+  scenario: all
+  keywords: [够得到, 多高, 作业范围, 取放范围]
+  text: "我够得到地面到两米二的高处。"
+- id: brain_arch
+  section: 智能大脑
+  scenario: all
+  keywords: [大脑, 架构, 模型, 云边端, 智能]
+  text: "我搭载浩海星空自研的星空大脑。"
+- id: scene_home
+  section: 应用场景
+  scenario: all
+  keywords: [场景, 用在哪, 做什么用, 应用]
+  text: "我主要做家庭陪护，也能用于零售和科研。"
+- id: tasks_home
+  section: 家庭任务
+  scenario: all
+  keywords: [能帮我做什么, 任务, 会做什么, 功能]
+  text: "我能提醒、答问、取物、陪您聊天。"
+- id: waic_demo
+  section: 展会
+  scenario: waic
+  keywords: [展会, 演示, 表演, WAIC, 这里做什么]
+  text: "我在展示清洁、整理、取冷饮和送物。"
+- id: waic_wake
+  section: 展会
+  scenario: waic
+  keywords: [怎么叫你, 唤醒, 怎么触发, 喊你]
+  text: '喊"hi朱丽叶"就能叫我。'
