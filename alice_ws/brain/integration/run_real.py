@@ -658,6 +658,16 @@ _TASK_LOCK = threading.Lock()
 _TASK_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="brain-task")
 
 
+def _log_task_future(fut):
+    """Surface exceptions from background task execution (Futures swallow them)."""
+    try:
+        exc = fut.exception()
+    except Exception:
+        return
+    if exc is not None:
+        print(f"  [task-pool] 后台任务异常: {exc!r}")
+
+
 def _classify_request(cfg: RunConfig):
     """Step 1: 加载环境、初始化 shared、运行分类节点。
 
@@ -948,7 +958,8 @@ def run_server(base_cfg: RunConfig, host: str = "0.0.0.0", port: int = 8000):
                 return
 
             # 任务：提交单 worker 后台执行，立即返回，不阻塞语音通道
-            _TASK_POOL.submit(_run_task_branch, cfg, shared, t_start)
+            fut = _TASK_POOL.submit(_run_task_branch, cfg, shared, t_start)
+            fut.add_done_callback(_log_task_future)
             self._json_response(202, {
                 "success": True,
                 "intent": "task",

@@ -57,3 +57,29 @@ def test_conversation_not_blocked_by_task(monkeypatch):
     dt = time.time() - t0
     assert status_c == 200
     assert dt < 1.0                             # 未被任务阻塞
+
+
+def test_task_future_exception_is_logged(monkeypatch, capsys):
+    """_log_task_future must print the exception when _run_task_branch raises."""
+    done = threading.Event()
+
+    def raising_task(cfg, shared, t_start):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(rr, "_run_task_branch", raising_task)
+
+    # Submit directly through the module-level pool so we can wait deterministically.
+    from concurrent.futures import ThreadPoolExecutor
+    pool = ThreadPoolExecutor(max_workers=1)
+    fut = pool.submit(raising_task, None, None, 0.0)
+
+    # Attach the real callback and wait for it to fire.
+    fut.add_done_callback(lambda f: done.set())
+    fut.add_done_callback(rr._log_task_future)
+
+    assert done.wait(timeout=5.0), "future never completed"
+    pool.shutdown(wait=True)
+
+    captured = capsys.readouterr()
+    assert "[task-pool]" in captured.out
+    assert "RuntimeError" in captured.out or "boom" in captured.out
