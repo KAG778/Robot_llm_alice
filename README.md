@@ -149,3 +149,50 @@ hhs_brain_gitlab/
     └── skill_servers/
         └── talk_server.py         # 新增：TalkSkill
 ```
+
+---
+
+## 朱丽叶语音升级
+
+### 人设管理
+
+单一真相源为 `alice_ws/brain/conversation/persona.py`。修改人设时仅需编辑该文件，确保单句不超过20字、语气温柔可靠。
+
+### 知识库
+
+**本地知识库**: `alice_ws/brain/knowledge/juliet_kb.yaml` — 修改口径、增加条目只需编辑此文件。
+
+**向量检索**: `alice_ws/brain/knowledge/juliet_vector_kb.py` — 使用本地向量模型 bge-small-zh-v1.5 进行语义相似性检索。当模型缺失时自动降级为关键词匹配。
+
+### 问答接入
+
+MCP 工具 `mcp_servers/rag_server.py` 中的 `knowledge_query` 接口：
+
+1. 先查询本地知识库（YAML 或向量检索）
+2. 命中则返回本地答案
+3. 未命中时调用 Qwen 模型进行开放式回答
+
+### 场景切换
+
+通过环境变量 `JULIET_SCENARIO` 控制运行场景：
+
+- `home`（默认）：居家场景
+- `waic`：世界人工智能大会展会场景，启用展会话术，并放行 waic 标签知识条目
+
+使用示例：
+
+```bash
+export JULIET_SCENARIO=waic
+```
+
+### 并发与任务处理
+
+Brain HTTP 服务采用 `ThreadingHTTPServer` 实现并发：
+
+- **即时对话**（chitchat/qa）：在请求线程内立即应答，用户感知<100ms 延迟
+- **后台任务**（task）：提交后立即返回 HTTP 202，由后台单 worker 串行执行
+- **并发特性**：任务执行期间，语音问答仍然即时响应，且不会被对话请求打断
+
+### 部署配置
+
+仅启动链路 B（`asr_bridge_node` + `talk_server`），**不启动**火山引擎 `chat_node`。
