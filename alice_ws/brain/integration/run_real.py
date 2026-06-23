@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import threading
 import time
 import queue as _queue_mod
 from dataclasses import dataclass, field
@@ -647,8 +648,82 @@ def _init_shared(cfg: RunConfig) -> dict:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# 第四部分: 公开接口 — run_pipeline()
+# 第四部分: 公开接口 — run_pipeline() 及其三段辅助函数
 # ═══════════════════════════════════════════════════════════════════════════════
+
+# 模块级任务锁: 保证同一时刻只有一个任务 DAG 在执行
+_TASK_LOCK = threading.Lock()
+
+
+def _classify_request(cfg: RunConfig):
+    """Step 1: 加载环境、初始化 shared、运行分类节点。
+
+    Returns:
+        (intent, shared, conv_buffer, t_start)
+        intent ∈ {"chitchat", "qa", "task"}; 分类异常时回退 "task"。
+    """
+    load_dotenv()
+    t_start = time.time()
+    if cfg.bypass_vpn:
+        setup_vpn_bypass(verbose=cfg.verbose)
+    shared = _init_shared(cfg)
+
+    conv_buffer = _get_conv_buffer()
+    shared["conv_buffer"] = conv_buffer
+    shared["conv_user_input"] = cfg.instruction
+    from brain.config.env import get_scenario
+    shared["conv_scenario"] = get_scenario()
+
+    intent = "task"
+    try:
+        from brain.nodes.conv.classify_node import ClassifyNode
+        classify_node = ClassifyNode()
+        intent, _conf = classify_node.exec(classify_node.prep(shared))
+    except Exception as e:
+        if cfg.verbose:
+            print(f"  [conv] Classification error: {e}, falling through to task")
+        intent = "task"
+    return intent, shared, conv_buffer, t_start
+
+
+def _handle_conversation(intent, cfg, shared, conv_buffer, t_start) -> PipelineResult:
+    """Step 2a: chitchat / qa 路径 — 直接回复并发送 TTS。"""
+    from brain.nodes.conv.chitchat_node import ChitchatNode
+    from brain.nodes.conv.qa_node import QANode
+    result = PipelineResult()
+    conv_buffer.add("user", cfg.instruction)
+    node = ChitchatNode() if intent == "chitchat" else QANode()
+    response_text = node.exec(node.prep(shared))
+    conv_buffer.add("robot", response_text or "")
+    if response_text:
+        tts_text = _clean_for_tts(response_text)
+        _send_to_talk_server(tts_text)
+    result.success = True
+    result.total_elapsed = time.time() - t_start
+    return result
+
+
+def _run_task_branch(cfg, shared, t_start) -> PipelineResult:
+    """Step 2b: task 路径 — 在 _TASK_LOCK 下串行执行任务规划链路。"""
+    result = PipelineResult()
+    conv_buffer = shared.get("conv_buffer")
+    if conv_buffer is not None:
+        conv_buffer.add("user", cfg.instruction)
+    t_plan = time.time()
+    session_id = shared["current_instruction"].session_id
+    with _TASK_LOCK:                     # 单 worker: 同一时刻只跑一个任务
+        pipe_result = run_task_pipeline(
+            cfg.instruction,
+            shared.get("ports", {}).get("llm"),
+            speak=_send_to_talk_server,
+            session_id=session_id,
+            ctx={"shared": shared},
+        )
+    result.plan_elapsed = time.time() - t_plan
+    result.success = pipe_result.status in ("executed", "awaiting_confirmation")
+    result.total_elapsed = time.time() - t_start
+    return result
+
 
 def run_pipeline(cfg: RunConfig) -> PipelineResult:
     """端到端运行: 规划 + 下发
@@ -656,136 +731,20 @@ def run_pipeline(cfg: RunConfig) -> PipelineResult:
     这是本模块的核心公开接口。接收 RunConfig, 返回 PipelineResult。
 
     执行流程:
-      1. 加载环境变量, 初始化 shared store (LLM / RAG / EventLog)
-      2. 运行 PocketFlow 规划链路 (L0→L0.5→L1→L2→L3), 产出 TaskDAG
-      3. 将 TaskDAG 序列化为 JSON 文件落盘
-      4. (非 dry_run) 通过 HttpDispatchClient 顺序下发给机器人
-      5. 收集执行结果, 返回 PipelineResult
+      1. 分类请求 (chitchat / qa / task)
+      2a. 对话意图: 直接回复并发 TTS
+      2b. 任务意图: 串行化执行规划链路
 
     Args:
         cfg: 运行配置 (指令、机器人地址、dry_run 等)
 
     Returns:
-        PipelineResult 包含 TaskDAG、JSON 文件路径、执行结果等
+        PipelineResult 包含成功标志、耗时等
     """
-    load_dotenv()
-    t_start = time.time()
-    result = PipelineResult()
-    v = cfg.verbose  # 是否打印可视化
-    total_steps = 4 if cfg.dry_run else 5
-
-    # ── VPN 绕过 (可选) ─────────────────────────────────────────────────
-    if cfg.bypass_vpn:
-        setup_vpn_bypass(verbose=v)
-
-    # ── 总览 ──────────────────────────────────────────────────────────────
-    if v:
-        _banner("Brain 端到端完整链路")
-        _viz_pipeline()
-        robot_url_display = cfg.robot_url or os.getenv("ROBOT_URL", "http://127.0.0.1:9000")
-        _box("运行配置", [
-            f"指令:       \"{cfg.instruction}\"",
-            f"指令类型:   {cfg.instruction_type}",
-            f"模式:       {'dry-run (仅规划)' if cfg.dry_run else '完整 (规划 + HTTP 下发)'}",
-            f"机器人:     {robot_url_display}",
-            f"输出目录:   {cfg.output_dir}",
-            f"轮询间隔:   {cfg.poll_interval}s",
-            f"轮询超时:   {cfg.poll_timeout}s",
-        ])
-
-    # ── Step 1: 初始化 shared store ───────────────────────────────────────
-    if v:
-        _step(1, total_steps, "初始化 Shared Store",
-              "LLM + RAG + EventLog + Instruction")
-
-    shared = _init_shared(cfg)
-
-    if v:
-        # 展示各 port 的初始化状态
-        ports = shared.get("ports", {})
-        for name, val in ports.items():
-            typ = type(val).__name__ if val else "None"
-            status = _C.G + "✓" if val else _C.Y + "○"
-            print(f"    {status}{_C.END} ports.{name}: {typ}")
-
-        instr = shared["current_instruction"]
-        _kv("instruction.content", f'"{instr.content}"')
-        _kv("instruction.session_id", instr.session_id)
-
-        llm = ports.get("llm")
-        if llm:
-            _ok(f"LLM 就绪: {llm._cfg.model}  no_proxy={llm._cfg.no_proxy}")
-        else:
-            _warn("LLM 未初始化 (DASHSCOPE_API_KEY 未设置?)")
-
-    # ── 对话前置分类 (chitchat / qa → 直接回复; task → 进入规划链路) ──
-    conv_buffer = _get_conv_buffer()
-    shared["conv_buffer"] = conv_buffer
-    shared["conv_user_input"] = cfg.instruction
-    from brain.config.env import get_scenario
-    shared["conv_scenario"] = get_scenario()
-
-    try:
-        from brain.nodes.conv.classify_node import ClassifyNode
-        from brain.nodes.conv.chitchat_node import ChitchatNode
-        from brain.nodes.conv.qa_node import QANode
-
-        classify_node = ClassifyNode()
-        intent, confidence = classify_node.exec(classify_node.prep(shared))
-
-        if intent in ("chitchat", "qa"):
-            if v:
-                print(f"\n  [conv] intent={intent} (conf={confidence:.2f}) → conversation mode")
-
-            conv_buffer.add("user", cfg.instruction)
-
-            node = ChitchatNode() if intent == "chitchat" else QANode()
-            response_text = node.exec(node.prep(shared))
-
-            conv_buffer.add("robot", response_text or "")
-
-            if response_text:
-                tts_text = _clean_for_tts(response_text)
-                _send_to_talk_server(tts_text)
-                if v:
-                    print(f"  [conv] Response sent to talk_server: {tts_text[:80]}...")
-
-            result.success = True
-            result.total_elapsed = time.time() - t_start
-            return result
-
-        # task intent: add to buffer and fall through to planning pipeline
-        conv_buffer.add("user", cfg.instruction)
-        if v:
-            print(f"\n  [conv] intent=task (conf={confidence:.2f}) → task pipeline")
-
-    except Exception as e:
-        if v:
-            print(f"  [conv] Classification error: {e}, falling through to task pipeline")
-
-    # ── task: 意图抽取 → 排序 → 映射固定脚本 ──
-    t_plan = time.time()
-    session_id = shared["current_instruction"].session_id
-    pipe_result = run_task_pipeline(
-        cfg.instruction,
-        shared.get("ports", {}).get("llm"),
-        speak=_send_to_talk_server,
-        session_id=session_id,
-        ctx={"shared": shared},
-    )
-    result.plan_elapsed = time.time() - t_plan
-
-    if v:
-        print(f"  [scheduler] status={pipe_result.status}")
-        for e in pipe_result.executed:
-            print(f"    ✓ {e['name']}: {e.get('detail', '')}")
-        if pipe_result.unsupported:
-            print(f"    ✗ 不支持: "
-                  f"{[i.raw or i.type.value for i in pipe_result.unsupported]}")
-
-    result.success = pipe_result.status in ("executed", "awaiting_confirmation")
-    result.total_elapsed = time.time() - t_start
-    return result
+    intent, shared, conv_buffer, t_start = _classify_request(cfg)
+    if intent in ("chitchat", "qa"):
+        return _handle_conversation(intent, cfg, shared, conv_buffer, t_start)
+    return _run_task_branch(cfg, shared, t_start)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
