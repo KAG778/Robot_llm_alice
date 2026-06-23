@@ -23,7 +23,7 @@ class _FakeLLM:
 def test_system_prompt_backcompat():
     # 向后兼容：仍可导入且包含人设
     assert "朱丽叶" in SYSTEM_PROMPT
-    assert "20" in SYSTEM_PROMPT
+    assert "20个字" in SYSTEM_PROMPT
 
 
 def test_chitchat_uses_persona_and_scenario():
