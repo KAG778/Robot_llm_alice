@@ -51,7 +51,7 @@ MODEL = os.environ.get("RAG_MODEL", "qwen-plus")
 def _local_kb_answer(question: str, scenario: str = "home") -> "str | None":
     """先查本地朱丽叶知识库，命中则返回事实文本，未命中返回 None。"""
     try:
-        import sys, pathlib
+        import sys
         _alice = pathlib.Path(__file__).resolve().parent.parent
         if str(_alice) not in sys.path:
             sys.path.insert(0, str(_alice))
@@ -72,7 +72,7 @@ def knowledge_query(question: str, context: str = "") -> str:
     if scenario not in ("home", "waic"):
         scenario = "home"
     local = _local_kb_answer(question, scenario)
-    if local:
+    if local is not None:
         return local
     try:
         system_prompt = (
