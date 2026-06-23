@@ -34,15 +34,18 @@ class ConversationBuffer:
 
     @property
     def summary(self) -> str:
-        return self._summary
+        with self._lock:
+            return self._summary
 
     @property
     def turn_count(self) -> int:
-        return sum(1 for m in self._messages if m.speaker == "user")
+        with self._lock:
+            return sum(1 for m in self._messages if m.speaker == "user")
 
     @property
     def message_count(self) -> int:
-        return len(self._messages)
+        with self._lock:
+            return len(self._messages)
 
     def add(self, speaker: str, content: str) -> None:
         with self._lock:
