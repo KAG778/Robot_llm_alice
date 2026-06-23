@@ -35,3 +35,9 @@ def load_dotenv(path: str = ".env", *, override: bool = False) -> Dict[str, str]
                 loaded[key] = value
     return loaded
 
+
+def get_scenario() -> str:
+    """读取 JULIET_SCENARIO，仅允许 home/waic，非法回退 home。"""
+    s = os.environ.get("JULIET_SCENARIO", "home").strip().lower()
+    return s if s in ("home", "waic") else "home"
+
