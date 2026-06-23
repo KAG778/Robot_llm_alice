@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 from typing import Any, Callable, Dict, List, Optional
 
 from brain.llm.ports import LlmPort
@@ -14,6 +15,7 @@ Speak = Callable[[str], None]
 
 # 跨调用持久的待确认计划：session_id -> [可执行意图]
 _PENDING: Dict[str, List[ScriptIntent]] = {}
+_PENDING_LOCK = threading.Lock()
 
 _CONFIRM_KW = ["可以", "好", "好的", "行", "是", "对", "确认", "执行", "yes", "ok", "嗯"]
 _DENY_KW = ["不", "否", "取消", "算了", "不用", "别", "no"]
@@ -33,7 +35,9 @@ def run_task_pipeline(
     instruction = (instruction or "").strip()
 
     # 1) 有待确认计划 → 把本次输入当作确认/取消
-    if session_id in _PENDING:
+    with _PENDING_LOCK:
+        has_pending = session_id in _PENDING
+    if has_pending:
         return _resolve_pending(instruction, speak, session_id, ctx)
 
     if not instruction:
@@ -60,7 +64,8 @@ def run_task_pipeline(
                               unsupported=unsupported)
 
     # 混合 → 二次沟通
-    _PENDING[session_id] = supported
+    with _PENDING_LOCK:
+        _PENDING[session_id] = supported
     msg = (
         "我可以为你做：" + _join(supported) +
         "；但这些暂时做不了：" + _join(unsupported) +
@@ -74,7 +79,8 @@ def run_task_pipeline(
 def _resolve_pending(
     instruction: str, speak: Speak, session_id: str, ctx: Dict[str, Any],
 ) -> PipelineResult:
-    pending = _PENDING.pop(session_id, [])
+    with _PENDING_LOCK:
+        pending = _PENDING.pop(session_id, [])
     text = instruction
     if any(kw in text for kw in _DENY_KW):
         msg = "好的，已取消。"
