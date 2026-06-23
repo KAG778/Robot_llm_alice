@@ -30,6 +30,7 @@ import os
 import threading
 import time
 import queue as _queue_mod
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
@@ -653,6 +654,8 @@ def _init_shared(cfg: RunConfig) -> dict:
 
 # 模块级任务锁: 保证同一时刻只有一个任务 DAG 在执行
 _TASK_LOCK = threading.Lock()
+# 单 worker 后台线程池: 任务串行执行，语音通道不被阻塞
+_TASK_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="brain-task")
 
 
 def _classify_request(cfg: RunConfig):
@@ -864,7 +867,7 @@ def run_server(base_cfg: RunConfig, host: str = "0.0.0.0", port: int = 8000):
         host: 监听地址 (默认 0.0.0.0)
         port: 监听端口 (默认 8000)
     """
-    from http.server import HTTPServer, BaseHTTPRequestHandler
+    from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
     load_dotenv()
 
@@ -932,33 +935,27 @@ def run_server(base_cfg: RunConfig, host: str = "0.0.0.0", port: int = 8000):
                 on_feedback=outer_cfg.on_feedback,
             )
 
-            # 执行
-            result = run_pipeline(cfg)
+            intent, shared, conv_buffer, t_start = _classify_request(cfg)
 
-            # 构造响应
-            resp = {
-                "success": result.success,
-                "error": result.error,
-                "task_count": len(result.task_dag.nodes) if result.task_dag else 0,
-                "json_files": result.json_files,
-                "plan_elapsed": round(result.plan_elapsed, 3),
-                "dispatch_elapsed": round(result.dispatch_elapsed, 3),
-                "total_elapsed": round(result.total_elapsed, 3),
-            }
+            if intent in ("chitchat", "qa"):
+                # 对话：本请求线程内即时应答（ThreadingHTTPServer 保证并发）
+                result = _handle_conversation(intent, cfg, shared, conv_buffer, t_start)
+                self._json_response(200, {
+                    "success": result.success,
+                    "intent": intent,
+                    "total_elapsed": round(result.total_elapsed, 3),
+                })
+                return
 
-            # 附加执行结果摘要
-            if result.exec_results:
-                resp["exec_summary"] = [
-                    {
-                        "task_id": r.task_id,
-                        "send_ok": r.send_result.success,
-                        "status": r.feedback.status if r.feedback else "N/A",
-                        "aborted": r.aborted,
-                    }
-                    for r in result.exec_results
-                ]
-
-            self._json_response(200, resp)
+            # 任务：提交单 worker 后台执行，立即返回，不阻塞语音通道
+            _TASK_POOL.submit(_run_task_branch, cfg, shared, t_start)
+            self._json_response(202, {
+                "success": True,
+                "intent": "task",
+                "status": "accepted",
+                "message": "任务已接收，正在后台执行",
+            })
+            return
 
         def _json_response(self, code: int, data: dict):
             """发送 JSON 响应"""
@@ -976,7 +973,7 @@ def run_server(base_cfg: RunConfig, host: str = "0.0.0.0", port: int = 8000):
             """自定义日志格式"""
             print(f"  {_C.DIM}[API]{_C.END} {fmt % args}")
 
-    server = HTTPServer((host, port), _Handler)
+    server = ThreadingHTTPServer((host, port), _Handler)
 
     _banner("Brain HTTP API 服务")
     print(f"  监听:   {host}:{port}")
