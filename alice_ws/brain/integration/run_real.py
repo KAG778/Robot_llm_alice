@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
 from brain.config.env import load_dotenv
-from brain.flows.main_flow import create_main_flow
+from brain.scheduler.dispatcher import run_task_pipeline
 from brain.store.shared_store import SharedStore
 from brain.schemas.instruction import Instruction, InstructionType
 from brain.schemas.state import BrainState, BrainStatus
@@ -834,341 +834,28 @@ def run_pipeline(cfg: RunConfig) -> PipelineResult:
         if v:
             print(f"  [conv] Classification error: {e}, falling through to task pipeline")
 
-    # ── Step 2: PocketFlow 规划 ───────────────────────────────────────────
-    if v:
-        _step(2, total_steps, "PocketFlow 规划链路",
-              "L0 → L0.5 → L1 → L2 → L3")
-        _warn("调用 LLM 解析指令中...")
-
+    # ── task: 意图抽取 → 排序 → 映射固定脚本 ──
     t_plan = time.time()
-    flow = create_main_flow()
-    flow.run(shared)
+    session_id = shared["current_instruction"].session_id
+    pipe_result = run_task_pipeline(
+        cfg.instruction,
+        shared.get("ports", {}).get("llm"),
+        speak=_send_to_talk_server,
+        session_id=session_id,
+        ctx={"shared": shared},
+    )
     result.plan_elapsed = time.time() - t_plan
 
-    # 检查规划结果
-    task_dag = shared.get("task_dag")
-    if task_dag is None:
-        result.error = "PocketFlow 未产出 TaskDAG, 请检查 LLM 连接和指令格式"
-        result.total_elapsed = time.time() - t_start
-        if v:
-            _fail(result.error)
-            _banner("执行终止")
-        return result
-
-    result.task_dag = task_dag
-
     if v:
-        _ok(f"规划完成 ({result.plan_elapsed:.2f}s)")
-        _viz_task_dag(task_dag)
-        for tid, tnode in task_dag.nodes.items():
-            if tnode.skill_dag:
-                _viz_skill_dag(tnode.skill_dag,
-                               f"{tid} ({tnode.task_type.value}) SkillDAG")
-            else:
-                _warn(f"[{tid}] 无 SkillDAG")
+        print(f"  [scheduler] status={pipe_result.status}")
+        for e in pipe_result.executed:
+            print(f"    ✓ {e['name']}: {e.get('detail', '')}")
+        if pipe_result.unsupported:
+            print(f"    ✗ 不支持: "
+                  f"{[i.raw or i.type.value for i in pipe_result.unsupported]}")
 
-    # ── 能力之外：直接 WebSocket 下发给 talk_server，跳过后续所有步骤 ──
-    reject_reason = shared.get("reject_reason")
-    if reject_reason:
-        reject_reason = _clean_for_tts(reject_reason)
-        if v:
-            _warn(f"任务不可行，直接下发语音: {reject_reason}")
-        talk_ws_url = os.getenv("TALK_WS_URL", "ws://127.0.0.1:9090")
-        t_dispatch = time.time()
-        try:
-            import asyncio as _asyncio
-            import websockets as _websockets
-
-            async def _send_talk(text: str):
-                async with _websockets.connect(talk_ws_url) as ws:
-                    await ws.send(json.dumps({"text": text}, ensure_ascii=False))
-
-            _asyncio.run(_send_talk(reject_reason))
-            result.dispatch_elapsed = time.time() - t_dispatch
-            result.success = True
-            if v:
-                _ok(f"✓ 已下发拒绝语音到 talk_server ({result.dispatch_elapsed:.2f}s)")
-        except Exception as e:
-            result.dispatch_elapsed = time.time() - t_dispatch
-            result.error = f"talk_server 连接失败: {e}"
-            if v:
-                _fail(f"✗ 下发拒绝语音失败: {e}")
-        result.total_elapsed = time.time() - t_start
-        return result
-
-    # ── Step 3: JSON 落盘 ─────────────────────────────────────────────────
-    if v:
-        _step(3, total_steps, "JSON 落盘", f"output_dir={cfg.output_dir}")
-
-    result.json_files = dispatch_from_task_dag(task_dag, cfg.output_dir, operator_id="")
-
-    if v:
-        _kv("生成文件", f"{len(result.json_files)} 个")
-        for fp in result.json_files:
-            _ok(fp)
-            with open(fp) as f:
-                data = json.load(f)
-            _viz_dispatch(data, fp.split("/")[-1])
-
-    # ── dry_run 提前返回 ──
-    if cfg.dry_run:
-        result.success = True
-        result.total_elapsed = time.time() - t_start
-        if v:
-            _step(4, total_steps, "Dry-Run 完成", "跳过 HTTP 下发")
-            _box("Dry-Run 结果", [
-                f"TaskDAG:    {len(task_dag.nodes)} tasks",
-                f"JSON 文件:  {len(result.json_files)} 个",
-                f"耗时:       {result.total_elapsed:.2f}s",
-            ], _C.G)
-            print(f"\n  {_C.G}{_C.BOLD}✓ Dry-run 完成, JSON 已落盘{_C.END}")
-        return result
-
-    # ── Step 4: HTTP 顺序下发 ─────────────────────────────────────────────
-    robot_url = cfg.robot_url or os.getenv("ROBOT_URL", "http://127.0.0.1:9000")
-
-    if v:
-        _step(4, total_steps, "HTTP 顺序下发", f"Server: {robot_url}")
-
-    # 构建 HTTP 客户端
-    feedbacks: List = []
-    fb_queue: _queue_mod.Queue = _queue_mod.Queue()
-    client = HttpDispatchClient(
-        base_url=robot_url,
-        dispatch_endpoint="/message",  # skill_manager监听的端点
-        output_dir=cfg.output_dir,
-    )
-
-    # 注册反馈回调 (合并用户回调 + 可视化回调)
-    def _on_feedback(fb):
-        feedbacks.append(fb)
-        if v:
-            _viz_feedback(fb)
-        if cfg.on_feedback:
-            cfg.on_feedback(fb)
-        fb_queue.put(fb)  # 通知主线程处理
-
-    brain_server = BrainHttpServer(host="0.0.0.0", port=8000)
-    brain_server.on_feedback = _on_feedback
-    brain_server.start()  # 启动 brain_server，无论是否 infeasible
-
-    if v:
-        print(f"\n    {_C.C}Feedback 实时回调:{_C.END}")
-        print(f"    {'─' * 55}")
-
-    # 检查是否有 infeasible 情况（任务不可行）
-    reject_reason = shared.get("reject_reason")
-    port = None  # 初始化为 None，避免后续 UnboundLocalError
-
-    if reject_reason:
-        # 任务不可行，直接 WebSocket 下发文字给 talk_server，跳过 skill_manager
-        if v:
-            _warn(f"任务不可行，直接下发语音: {reject_reason}")
-
-        talk_ws_url = os.getenv("TALK_WS_URL", "ws://127.0.0.1:9090")
-        t_dispatch = time.time()
-        try:
-            import asyncio as _asyncio
-            import websockets as _websockets
-
-            async def _send_talk(text: str):
-                async with _websockets.connect(talk_ws_url) as ws:
-                    await ws.send(json.dumps({"text": text}))
-
-            _asyncio.run(_send_talk(reject_reason))
-            result.dispatch_elapsed = time.time() - t_dispatch
-            if v:
-                _ok(f"✓ 已直接下发拒绝语音到 talk_server ({result.dispatch_elapsed:.2f}s)")
-            result.exec_results = [ExecutionResult(
-                task_id="infeasible",
-                send_result=SendResult(task_id="infeasible", success=True),
-                feedback=None,
-                aborted=False,
-            )]
-        except Exception as e:
-            result.dispatch_elapsed = time.time() - t_dispatch
-            if v:
-                _fail(f"✗ 下发拒绝语音失败: {e}")
-            result.error = f"talk_server 连接失败: {e}"
-            result.exec_results = []
-    else:
-        # 正常流程：执行 TaskDAG 下发
-        port = Ros2CommControllerPort(http_client=client, brain_server=brain_server, on_feedback=_on_feedback)
-        t_dispatch = time.time()
-        result.exec_results = port.dispatch_task_dag(task_dag)
-        result.dispatch_elapsed = time.time() - t_dispatch
-
-    # 等待所有 Task 的 feedback，并通过 TaskReplannerNode 路由处理
-    # 创建重规划节点（支持LLM或规则）
-    from brain.integration.llm_replan_integration import _create_replanner_node
-    replanner_node = _create_replanner_node(use_llm=cfg.use_llm_replanner)
-
-    expected = len(result.exec_results)
-    completed = 0
-    poll_timeout = cfg.poll_timeout if cfg.poll_timeout > 0 else None
-    MAX_REPLAN = 3
-    replan_count = 0
-
-    while completed < expected:
-        try:
-            fb = fb_queue.get(timeout=poll_timeout)
-        except _queue_mod.Empty:
-            _warn(f"等待 feedback 超时 ({poll_timeout:.1f}s)")
-            break
-
-        action = replanner_node.exec({"feedback": fb, "task_dag": task_dag})
-        decision = action.get("decision")  # 获取LLM决策（如果有）
-        act = action.get("action", "unknown")
-
-        if act == "next_task":
-            if v:
-                _ok(f"Task {fb.task_id} 执行成功")
-            completed += 1
-
-        elif act == "abort":
-            # 新增：处理终止任务（通常是硬件故障）
-            reason = decision.reason if decision else action.get("context", "")
-            _fail(f"✗ Task {fb.task_id} 终止: {reason}")
-            if decision:
-                _info(f"  错误类型: {decision.error_category}")
-            completed += 1
-
-        elif act == "replan_from_failed":
-            # 新增：从失败点继续执行
-            replan_count += 1
-            from brain.integration.llm_replan_integration import _handle_replan_from_failed
-            should_continue, completed_inc = _handle_replan_from_failed(
-                fb, decision, action, task_dag, client, replan_count, MAX_REPLAN,
-                v, _ok, _fail, _info, _warn
-            )
-            completed += completed_inc
-
-        elif act in ("replan_current", "replan_downstream"):
-            replan_count += 1
-            _warn(f"Task {fb.task_id} 失败 → {act} "
-                  f"(第 {replan_count}/{MAX_REPLAN} 次重规划), "
-                  f"context: {action.get('context', '')}")
-
-            if decision:
-                _info(f"  决策理由: {decision.reason}")
-
-            # 调试日志
-            if v:
-                print(f"    [DEBUG] fb.task_id='{fb.task_id}', reject_reason='{reject_reason}'")
-
-            if replan_count >= MAX_REPLAN:
-                _fail(f"重规划次数上限已达，放弃任务 {fb.task_id}")
-                completed += 1
-            else:
-                # 特殊处理：如果是 infeasible 情况，重新读取 JSON 并下发
-                if reject_reason and (fb.task_id == "infeasible" or fb.task_id == ""):
-                    if v:
-                        _warn(f"Infeasible 任务重新下发（第 {replan_count}/{MAX_REPLAN} 次）")
-                    # 重新读取 infeasible JSON 文件
-                    import glob
-                    pattern = os.path.join(cfg.output_dir, "_*.json")
-                    json_files = sorted(glob.glob(pattern), key=os.path.getmtime, reverse=True)
-                    if json_files:
-                        infeasible_json = json_files[0]
-                        with open(infeasible_json, 'r', encoding='utf-8') as f:
-                            dispatch_data = json.load(f)
-                        dispatch = RosTaskDispatch(**dispatch_data)
-                        send_result = client.send("infeasible", dispatch)
-                        if send_result.success:
-                            if v:
-                                _ok(f"✓ 已重新下发 infeasible talk skill")
-                        else:
-                            if v:
-                                _fail(f"✗ 重新下发失败: {send_result.error}")
-                            completed += 1
-                    else:
-                        if v:
-                            _warn("未找到 infeasible JSON 文件")
-                        completed += 1
-                else:
-                    # 正常流程：从失败点开始部分重执行
-                    from brain.integration.replan_helpers import (
-                        get_skill_index_by_name,
-                        build_ros_dispatch_from_index,
-                    )
-
-                    task_ids = [fb.task_id]
-                    if act == "replan_downstream":
-                        # 追加所有依赖该 task 的后续节点
-                        for tid, tnode in task_dag.nodes.items():
-                            if fb.task_id in tnode.dependencies:
-                                task_ids.append(tid)
-
-                    for tid in task_ids:
-                        tnode = task_dag.nodes.get(tid)
-                        if tnode and tnode.skill_dag:
-                            # 如果是失败的task，从失败点开始重执行
-                            if tid == fb.task_id and fb.failed_skill:
-                                start_index = get_skill_index_by_name(
-                                    tnode.skill_dag,
-                                    fb.failed_skill
-                                )
-                                if start_index is not None:
-                                    try:
-                                        dispatch = build_ros_dispatch_from_index(
-                                            tnode.skill_dag,
-                                            fb.vlm_summary or "",
-                                            tid,
-                                            start_index
-                                        )
-                                        send_result = client.send(tid, dispatch)
-                                        if send_result.success:
-                                            _ok(f"已重新下发 Task {tid} (从技能索引 {start_index} 开始)")
-                                        else:
-                                            _fail(f"重新下发 Task {tid} 失败: {send_result.error}")
-                                            completed += 1
-                                        continue
-                                    except Exception as e:
-                                        _warn(f"部分重执行失败: {e}，回退到全量重执行")
-
-                            # 回退：全量重执行
-                            dispatch = build_ros_dispatch(tnode.skill_dag, "", tid)
-                            send_result = client.send(tid, dispatch)
-                            if send_result.success:
-                                _ok(f"已重新下发 Task {tid}")
-                            else:
-                                _fail(f"重新下发 Task {tid} 失败: {send_result.error}")
-                                completed += 1
-
-        elif act == "replan_all":
-            _fail(f"Task {fb.task_id} critical 失败，废弃整个 TaskDAG: "
-                  f"{action.get('reason', '')}")
-            break
-
-        else:
-            _fail(f"未知 replan action: {act}")
-            completed += 1
-
-    if v:
-        _ok(f"下发完成 ({result.dispatch_elapsed:.2f}s)  "
-            f"feedback 回调 {len(feedbacks)} 次")
-
-    # ── Step 5: 结果汇总 ──────────────────────────────────────────────────
-    if v:
-        _step(5, total_steps, "执行结果汇总")
-        _viz_results(result.exec_results)
-
-    # 判断整体成功/失败
-    all_ok = all(
-        r.feedback and r.feedback.code == 1
-        for r in result.exec_results
-    )
-    result.success = all_ok
+    result.success = pipe_result.status in ("executed", "awaiting_confirmation")
     result.total_elapsed = time.time() - t_start
-
-    if v:
-        _viz_summary(result.exec_results, result.total_elapsed)
-
-    # 关闭资源
-    if port is not None:
-        port.close()
-    if brain_server is not None:
-        brain_server.stop()
     return result
 
 
