@@ -4,7 +4,7 @@ from __future__ import annotations
 from pocketflow import Node
 
 from brain.llm.ports import ChatMessage
-from brain.conversation.system_prompt import SYSTEM_PROMPT
+from brain.conversation.persona import build_chitchat_prompt
 
 
 class ChitchatNode(Node):
@@ -14,15 +14,16 @@ class ChitchatNode(Node):
         user_input = shared.get("conv_user_input", "")
         llm = shared.get("ports", {}).get("llm")
         conv_buffer = shared.get("conv_buffer")
-        return user_input, llm, conv_buffer
+        scenario = shared.get("conv_scenario", "home")
+        return user_input, llm, conv_buffer, scenario
 
     def exec(self, inputs):
-        user_input, llm, conv_buffer = inputs
+        user_input, llm, conv_buffer, scenario = inputs
 
         if llm is None:
             return "抱歉，我现在无法连接语言服务。"
 
-        messages = [ChatMessage(role="system", content=SYSTEM_PROMPT)]
+        messages = [ChatMessage(role="system", content=build_chitchat_prompt(scenario))]
         if conv_buffer is not None:
             for m in conv_buffer.to_chat_messages():
                 messages.append(ChatMessage(role=m["role"], content=m["content"]))

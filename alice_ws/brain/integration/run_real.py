@@ -722,6 +722,8 @@ def run_pipeline(cfg: RunConfig) -> PipelineResult:
     conv_buffer = _get_conv_buffer()
     shared["conv_buffer"] = conv_buffer
     shared["conv_user_input"] = cfg.instruction
+    from brain.config.env import get_scenario
+    shared["conv_scenario"] = get_scenario()
 
     try:
         from brain.nodes.conv.classify_node import ClassifyNode
