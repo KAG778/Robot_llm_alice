@@ -61,7 +61,8 @@ def run(*, port: int, rounds: int, concurrency: int, collector) -> None:
             except Exception as e:
                 exception = repr(e)
             rec = RoundRecord(scenario="c", round=i, session_id=f"stab-c-{i}",
-                              call_site="http", instruction=instr,
+                              call_site=f"http_{status}" if status else "http_error",
+                              instruction=instr,
                               elapsed_ms=(time.perf_counter() - t0) * 1000.0,
                               status=str(status) if status else "error",
                               exception=exception)
