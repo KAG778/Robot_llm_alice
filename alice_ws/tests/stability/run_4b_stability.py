@@ -47,7 +47,7 @@ def main(argv=None) -> int:
     wanted = {s.strip() for s in args.scenarios.split(",") if s.strip()}
 
     from brain.config.env import load_dotenv
-    load_dotenv()  # 加载 .env (QWEN_*/MCP 配置) 到 os.environ，QwenChatClient.from_env 才能读到
+    load_dotenv(_ALICE_WS / ".env")  # 显式绝对路径：脚本可能从任意 cwd 运行
 
     print("=== 探测环境 ===")
     env = probe_all()
