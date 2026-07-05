@@ -104,6 +104,8 @@ def _execute(
         executed.append(result.model_dump())
         if not result.ok:
             speak(f"执行「{result.name}」失败：{result.detail}")
+        elif result.speak_text:
+            speak(result.speak_text)
     return PipelineResult(status="executed", message="已执行", executed=executed)
 
 

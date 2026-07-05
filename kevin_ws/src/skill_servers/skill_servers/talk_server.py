@@ -133,9 +133,22 @@ class TalkServer(Node):
                     data = json.loads(message)
                     text = data.get("text", "").strip()
                 except (json.JSONDecodeError, AttributeError):
+                    data = {}
                     text = str(message).strip()
 
                 priority = isinstance(data, dict) and data.get("priority", False)
+                msg_type = data.get("type", "") if isinstance(data, dict) else ""
+
+                if msg_type == "stop":
+                    self.get_logger().info("[TTS] 收到 stop 指令，中断当前播放")
+                    proc = self._play_proc
+                    if proc and proc.poll() is None:
+                        proc.kill()
+                    task = self._current_tts_task
+                    if task and not task.done():
+                        task.cancel()
+                    continue
+
                 if text or priority:
                     self._t_tts_receive = time.time()
                     if not priority and time.time() < self._muted_until:

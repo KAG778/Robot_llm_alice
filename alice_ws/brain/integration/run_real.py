@@ -862,7 +862,7 @@ def run_interactive(base_cfg: RunConfig):
 # 第七部分: HTTP API 服务模式
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def run_server(base_cfg: RunConfig, host: str = "0.0.0.0", port: int = 8000):
+def run_server(base_cfg: RunConfig, host: str = "0.0.0.0", port: int = 8001):
     """HTTP API 服务模式 — 通过 HTTP 接口接收指令
 
     启动一个轻量 HTTP 服务, 外部通过 POST 请求发送指令:
@@ -881,7 +881,7 @@ def run_server(base_cfg: RunConfig, host: str = "0.0.0.0", port: int = 8000):
     Args:
         base_cfg: 基础配置 (robot_url 等), instruction 由请求体提供
         host: 监听地址 (默认 0.0.0.0)
-        port: 监听端口 (默认 8000)
+        port: 监听端口 (默认 8001)
     """
     from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
@@ -1028,7 +1028,7 @@ def _parse_args() -> tuple:
 运行模式:
   单次执行:  python -m brain.integration.run_real -i "把杯子拿给张三"
   交互模式:  python -m brain.integration.run_real --interactive
-  服务模式:  python -m brain.integration.run_real --serve --port 8000
+  服务模式:  python -m brain.integration.run_real --serve --port 8001
         """,
     )
 
@@ -1091,8 +1091,8 @@ def _parse_args() -> tuple:
         "--host", default="0.0.0.0",
         help="HTTP 服务监听地址 (默认 0.0.0.0)")
     parser.add_argument(
-        "--port", type=int, default=8000,
-        help="HTTP 服务监听端口 (默认 8000)")
+        "--port", type=int, default=8001,
+        help="HTTP 服务监听端口 (默认 8001)")
 
     args = parser.parse_args()
 

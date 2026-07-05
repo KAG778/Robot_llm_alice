@@ -15,6 +15,8 @@ def auto_fetch_deliver(
             ok=False, name="auto_fetch_deliver", detail="缺少要抓取的物体名称。",
         )
     detail = f"自动抓取『{object_name}』并递送回来。"
-    print(f"🦾 [脚本] {detail}")
     # TODO: 真实下发——通过 ros2_comm 调用 kevin_ws 抓取递送入口，传入 object_name
-    return ScriptResult(ok=True, name="auto_fetch_deliver", detail=detail)
+    return ScriptResult(
+        ok=True, name="auto_fetch_deliver", detail=detail,
+        speak_text=f"取送任务已开启，正在为您拿取{object_name}。",
+    )
