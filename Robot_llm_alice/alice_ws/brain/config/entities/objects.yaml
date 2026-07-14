@@ -1,0 +1,31 @@
+# 物体实体词表
+
+objects:
+  - pattern: "盒子"
+    canonical: "box"
+    variations: ["箱子", "盒"]
+
+  - pattern: "瓶子"
+    canonical: "bottle"
+    variations: ["瓶", "水瓶"]
+
+  - pattern: "杯子"
+    canonical: "cup"
+    variations: ["杯", "茶杯", "水杯"]
+
+  - pattern: "书"
+    canonical: "book"
+    variations: ["书本", "书籍"]
+
+colors:
+  - pattern: "红色"
+    canonical: "red"
+    variations: ["红", "红的"]
+
+  - pattern: "蓝色"
+    canonical: "blue"
+    variations: ["蓝", "蓝的"]
+
+  - pattern: "绿色"
+    canonical: "green"
+    variations: ["绿", "绿的"]

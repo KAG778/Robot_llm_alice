@@ -1,0 +1,36 @@
+{
+  "ID": "T1",
+  "task_id": "",
+  "skills": [
+    {
+      "skill_id": 1,
+      "params": {
+        "target": [
+          2.5,
+          1.8
+        ]
+      }
+    },
+    {
+      "skill_id": 4,
+      "params": {
+        "template_id": "2"
+      }
+    },
+    {
+      "skill_id": 1,
+      "params": {
+        "target": [
+          10.5,
+          8.2
+        ]
+      }
+    },
+    {
+      "skill_id": 4,
+      "params": {
+        "template_id": "3"
+      }
+    }
+  ]
+}

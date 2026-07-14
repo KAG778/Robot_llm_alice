@@ -1,0 +1,8 @@
+tts_node:
+  ros__parameters:
+    audio_files_path: "./audio_files"
+    default_volume: 80
+    max_queue_size: 100
+    # Supported audio formats: .mp3, .wav
+    # Audio files should be placed in the specified audio_files_path directory
+    # max_queue_size: Maximum number of audio files that can be queued

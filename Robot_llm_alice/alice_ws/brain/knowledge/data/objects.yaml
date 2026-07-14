@@ -1,0 +1,175 @@
+# brain/knowledge/data/objects.yaml
+# 物体属性知识库 - 提供物体的物理属性
+#
+# 用途: LOCALIZE skill 的 object_height 参数，以及安全检查
+# 维护说明: 新增物体时，确保测量准确的物理属性
+
+# ==================== 容器类 ====================
+containers:
+  杯子:
+    id: "cup"
+    height: 0.12          # 米
+    weight: 0.15          # 千克 (空杯)
+    fragile: false
+    graspable: true
+    max_fill_weight: 0.5  # 装满后最大重量
+    material: "ceramic"
+    synonyms: ["茶杯", "水杯", "马克杯", "咖啡杯"]
+
+  玻璃杯:
+    id: "glass_cup"
+    height: 0.10
+    weight: 0.12
+    fragile: true         # 易碎
+    graspable: true
+    max_fill_weight: 0.4
+    material: "glass"
+    synonyms: ["玻璃水杯"]
+
+  瓶子:
+    id: "bottle"
+    height: 0.22
+    weight: 0.03          # 空瓶
+    fragile: false
+    graspable: true
+    max_fill_weight: 0.6
+    material: "plastic"
+    synonyms: ["水瓶", "矿泉水瓶", "饮料瓶"]
+
+  保温杯:
+    id: "thermos"
+    height: 0.25
+    weight: 0.35
+    fragile: false
+    graspable: true
+    max_fill_weight: 0.85
+    material: "stainless_steel"
+    synonyms: ["保温瓶", "保温壶"]
+
+# ==================== 办公用品 ====================
+office:
+  文件夹:
+    id: "folder"
+    height: 0.03
+    weight: 0.15
+    fragile: false
+    graspable: true
+    material: "paper"
+    synonyms: ["文件", "资料夹", "档案夹"]
+
+  书:
+    id: "book"
+    height: 0.03
+    weight: 0.4
+    fragile: false
+    graspable: true
+    material: "paper"
+    synonyms: ["书本", "书籍"]
+
+  笔记本:
+    id: "notebook"
+    height: 0.02
+    weight: 0.2
+    fragile: false
+    graspable: true
+    material: "paper"
+    synonyms: ["本子", "记事本"]
+
+  笔筒:
+    id: "pen_holder"
+    height: 0.10
+    weight: 0.15
+    fragile: false
+    graspable: true
+    material: "plastic"
+    synonyms: ["笔桶"]
+
+  订书机:
+    id: "stapler"
+    height: 0.05
+    weight: 0.25
+    fragile: false
+    graspable: true
+    material: "metal"
+    synonyms: ["订书器"]
+
+# ==================== 盒子类 ====================
+boxes:
+  小盒子:
+    id: "small_box"
+    height: 0.10
+    weight: 0.1
+    fragile: false
+    graspable: true
+    material: "cardboard"
+    synonyms: ["小箱子"]
+
+  中盒子:
+    id: "medium_box"
+    height: 0.20
+    weight: 0.3
+    fragile: false
+    graspable: true
+    material: "cardboard"
+    synonyms: ["中箱子", "盒子"]
+
+  大盒子:
+    id: "large_box"
+    height: 0.35
+    weight: 0.5
+    fragile: false
+    graspable: false      # 太大，无法抓取
+    material: "cardboard"
+    synonyms: ["大箱子"]
+
+# ==================== 食品类 ====================
+food:
+  苹果:
+    id: "apple"
+    height: 0.08
+    weight: 0.2
+    fragile: true         # 易损
+    graspable: true
+    material: "organic"
+    synonyms: []
+
+  香蕉:
+    id: "banana"
+    height: 0.05
+    weight: 0.15
+    fragile: true
+    graspable: true
+    material: "organic"
+    synonyms: []
+
+  零食袋:
+    id: "snack_bag"
+    height: 0.15
+    weight: 0.1
+    fragile: false
+    graspable: true
+    material: "plastic"
+    synonyms: ["零食", "小食"]
+
+# ==================== 颜色修饰 ====================
+# 颜色不影响物理属性，仅用于视觉识别
+colors:
+  - "红色"
+  - "蓝色"
+  - "绿色"
+  - "黄色"
+  - "白色"
+  - "黑色"
+  - "橙色"
+  - "紫色"
+  - "粉色"
+  - "灰色"
+  - "透明"
+
+# ==================== 默认值 ====================
+defaults:
+  unknown_object:
+    height: 0.10
+    weight: 0.2
+    fragile: false
+    graspable: true

@@ -1,0 +1,19 @@
+# MCP Server Configuration
+# Start: bash mcp_servers/run_all.sh
+# Stop:  kill $(cat /tmp/mcp_servers.pid)
+
+servers:
+  - name: "search"
+    transport: "streamable_http"
+    url: "http://localhost:9001/mcp"
+    timeout_s: 10
+
+  - name: "knowledge"
+    transport: "streamable_http"
+    url: "http://localhost:9002/mcp"
+    timeout_s: 30
+
+  - name: "web_scraper"
+    transport: "streamable_http"
+    url: "http://localhost:9003/mcp"
+    timeout_s: 15

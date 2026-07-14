@@ -1,0 +1,18 @@
+The system follows a ROS2 package development guideline.
+
+The package serves as a middleware between a high-level task distributor and multiple low-level skills. The communication between the high-level task distributor and the skill manager is through localhost requests, while the communications between the skill manager and the individual skills are through ROS2 topics. Both could be in Json format.
+
+The package contains a folder skill_manager, which reasonably should includes a main ROS2 server file called skill_manager_server.py that runs a node that handles commnications; a skill_manager.py file that handles the data structure that the high-level task distributor sends; util.py that handles any other needed operations.
+
+
+
+Current skill index:
+    1: Navigation
+    2: Localize
+    3: Grasp
+    4: Talk
+    5: Release
+    6: Pinch
+    7: Return
+
+Each skill takes up a seperate ROS2 package in the outside src folder.

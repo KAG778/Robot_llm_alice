@@ -1,0 +1,211 @@
+# brain/knowledge/data/speech_templates.yaml
+# 语音模板知识库 - 提供固定语音话术
+#
+# 用途: TALK skill 的 template_id 参数
+# 维护说明: 新增模板时，确保 TTS 系统支持对应的文本
+
+# ==================== 交付类话术 ====================
+delivery:
+  "1":
+    id: "1"
+    name: "请接收物品"
+    text: "您好，您的物品已送达，请接收。"
+    category: "delivery"
+    use_case: "交付物品给接收者时播放"
+
+  "2":
+    id: "2"
+    name: "请跟我来"
+    text: "您好，请跟我来，我带您去目的地。"
+    category: "guide"
+    use_case: "引导任务开始时播放"
+
+  "3":
+    id: "3"
+    name: "已到达目的地"
+    text: "我们已经到达目的地了，祝您工作顺利。"
+    category: "guide"
+    use_case: "引导任务结束时播放"
+
+  "4":
+    id: "4"
+    name: "物品放置完成"
+    text: "物品已放置好，请查收。"
+    category: "delivery"
+    use_case: "放置物品后播放"
+
+# ==================== 通知类话术 ====================
+notification:
+  "10":
+    id: "10"
+    name: "会议提醒"
+    text: "您好，提醒您{time}有一个会议，地点在{location}。"
+    category: "notification"
+    use_case: "会议提醒"
+    params: ["time", "location"]
+
+  "11":
+    id: "11"
+    name: "访客到达"
+    text: "您好，有访客{visitor_name}已到达前台，请前往接待。"
+    category: "notification"
+    use_case: "访客通知"
+    params: ["visitor_name"]
+
+  "12":
+    id: "12"
+    name: "快递到达"
+    text: "您好，您有一个快递已到达前台，请及时领取。"
+    category: "notification"
+    use_case: "快递通知"
+
+  "13":
+    id: "13"
+    name: "通用通知"
+    text: "{message}"
+    category: "notification"
+    use_case: "通用消息通知"
+    params: ["message"]
+
+# ==================== 问候类话术 ====================
+greeting:
+  "20":
+    id: "20"
+    name: "早上好"
+    text: "早上好，祝您今天工作顺利！"
+    category: "greeting"
+    use_case: "早间问候"
+
+  "21":
+    id: "21"
+    name: "下午好"
+    text: "下午好，需要我帮您做什么吗？"
+    category: "greeting"
+    use_case: "下午问候"
+
+  "22":
+    id: "22"
+    name: "欢迎光临"
+    text: "您好，欢迎光临，请问有什么可以帮您的？"
+    category: "greeting"
+    use_case: "访客接待"
+
+# ==================== 确认类话术 ====================
+confirmation:
+  "30":
+    id: "30"
+    name: "任务确认"
+    text: "好的，我马上去{action}。"
+    category: "confirmation"
+    use_case: "确认接受任务"
+    params: ["action"]
+
+  "31":
+    id: "31"
+    name: "任务完成"
+    text: "任务已完成，还有其他需要帮助的吗？"
+    category: "confirmation"
+    use_case: "任务完成确认"
+
+  "32":
+    id: "32"
+    name: "稍等"
+    text: "请稍等，我正在处理中。"
+    category: "confirmation"
+    use_case: "任务执行中"
+
+# ==================== 异常类话术 ====================
+error:
+  "40":
+    id: "40"
+    name: "路径受阻"
+    text: "抱歉，前方路径受阻，请让一下。"
+    category: "error"
+    use_case: "导航受阻"
+
+  "41":
+    id: "41"
+    name: "物品未找到"
+    text: "抱歉，我没有找到您要的物品，请确认位置。"
+    category: "error"
+    use_case: "定位失败"
+
+  "42":
+    id: "42"
+    name: "抓取失败"
+    text: "抱歉，抓取失败，我再试一次。"
+    category: "error"
+    use_case: "抓取重试"
+
+  "43":
+    id: "43"
+    name: "电量不足"
+    text: "抱歉，我的电量不足，需要先去充电。"
+    category: "error"
+    use_case: "电量警告"
+
+  "44":
+    id: "44"
+    name: "任务取消"
+    text: "好的，任务已取消。"
+    category: "error"
+    use_case: "任务取消确认"
+
+# ==================== 安全类话术 ====================
+safety:
+  "50":
+    id: "50"
+    name: "请注意安全"
+    text: "请注意安全，我正在移动中。"
+    category: "safety"
+    use_case: "移动警告"
+
+  "51":
+    id: "51"
+    name: "请让开"
+    text: "请让一下，我需要通过。"
+    category: "safety"
+    use_case: "请求让路"
+
+# ==================== 能力拒绝类话术 ====================
+infeasible:
+  "60":
+    id: "60"
+    name: "任务超出能力范围"
+    text: "抱歉，这个任务超出了我的能力范围，我暂时无法完成。"
+    category: "infeasible"
+    use_case: "通用能力拒绝"
+
+  "61":
+    id: "61"
+    name: "无法理解指令"
+    text: "抱歉，我没有理解您的指令，请您重新描述一下。"
+    category: "infeasible"
+    use_case: "指令无法解析"
+
+# ==================== 模板索引 ====================
+# 按 template_id 快速查找
+index:
+  "1": "delivery.1"
+  "2": "delivery.2"
+  "3": "delivery.3"
+  "4": "delivery.4"
+  "10": "notification.10"
+  "11": "notification.11"
+  "12": "notification.12"
+  "13": "notification.13"
+  "20": "greeting.20"
+  "21": "greeting.21"
+  "22": "greeting.22"
+  "30": "confirmation.30"
+  "31": "confirmation.31"
+  "32": "confirmation.32"
+  "40": "error.40"
+  "41": "error.41"
+  "42": "error.42"
+  "43": "error.43"
+  "44": "error.44"
+  "50": "safety.50"
+  "51": "safety.51"
+  "60": "infeasible.60"
+  "61": "infeasible.61"

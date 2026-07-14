@@ -1,0 +1,18 @@
+{
+  "ID": "",
+  "task_id": "",
+  "skills": [
+    {
+      "skill_id": 1,
+      "params": {
+        "target": "张三的工位"
+      }
+    },
+    {
+      "skill_id": 9,
+      "params": {
+        "duration": "$duration"
+      }
+    }
+  ]
+}

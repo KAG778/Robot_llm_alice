@@ -1,0 +1,45 @@
+{
+  "task_id": "T2",
+  "task_type": "NOTIFY",
+  "raw_text": "告诉李四开会了",
+  "timestamp": "2026-02-12T13:13:41.030978",
+  "skills": [
+    {
+      "step": "S1",
+      "skill_id": 1,
+      "skill_name": "Nav",
+      "skill_type": "nav",
+      "params": {
+        "target": [
+          12.3,
+          8.5
+        ]
+      },
+      "dependencies": []
+    },
+    {
+      "step": "S2",
+      "skill_id": 4,
+      "skill_name": "Talk",
+      "skill_type": "talk",
+      "params": {
+        "dynamic_template": "开会了"
+      },
+      "dependencies": [
+        "S1"
+      ]
+    }
+  ],
+  "execution_order": [
+    "S1",
+    "S2"
+  ],
+  "dependencies": [
+    [
+      "S1",
+      "S2"
+    ]
+  ],
+  "template_used": "notify_person",
+  "confidence": 0.72675
+}

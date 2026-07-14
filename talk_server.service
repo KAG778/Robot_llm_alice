@@ -1,0 +1,16 @@
+[Unit]
+Description=TalkServer TTS WebSocket (port 9090)
+After=network.target sound.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=user
+WorkingDirectory=/home/user/hhs_tts_waic
+Environment=PATH=/home/user/miniforge3/envs/hhs_brain_waic/bin:/usr/bin:/bin
+ExecStart=/home/user/miniforge3/envs/hhs_brain_waic/bin/python3 /home/user/hhs_tts_waic/standalone_talk_server.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

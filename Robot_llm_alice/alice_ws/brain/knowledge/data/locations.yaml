@@ -1,0 +1,121 @@
+# brain/knowledge/data/locations.yaml
+# 位置知识库 - 提供导航目标的 2D 坐标
+#
+# 用途: NAV skill 的 target 参数
+# 维护说明: 新增位置点时，确保坐标在地图范围内
+
+# ==================== 工位区域 ====================
+workstations:
+  张三工位:
+    id: "ws_zhangsan"
+    position: [10.5, 8.2]
+    floor: 1
+    area: "办公区A"
+    description: "张三的固定工位"
+
+  李四工位:
+    id: "ws_lisi"
+    position: [12.3, 8.5]
+    floor: 1
+    area: "办公区A"
+    description: "李四的固定工位"
+
+  王五工位:
+    id: "ws_wangwu"
+    position: [8.1, 10.2]
+    floor: 1
+    area: "办公区B"
+    description: "王五的固定工位"
+
+  前台工位:
+    id: "ws_reception"
+    position: [2.0, 3.0]
+    floor: 1
+    area: "前台"
+    description: "前台接待处"
+
+# ==================== 功能区域 ====================
+areas:
+  会议室A:
+    id: "area_meeting_a"
+    position: [20.0, 15.0]
+    floor: 1
+    area_type: "meeting_room"
+    description: "大会议室，可容纳20人"
+
+  会议室B:
+    id: "area_meeting_b"
+    position: [22.0, 10.0]
+    floor: 1
+    area_type: "meeting_room"
+    description: "小会议室，可容纳8人"
+
+  茶水间:
+    id: "area_pantry"
+    position: [5.2, 3.1]
+    floor: 1
+    area_type: "pantry"
+    description: "茶水间，有饮水机和咖啡机"
+
+  储物间:
+    id: "area_storage"
+    position: [2.0, 4.5]
+    floor: 1
+    area_type: "storage"
+    description: "办公用品储物间"
+
+  打印区:
+    id: "area_printer"
+    position: [15.0, 12.0]
+    floor: 1
+    area_type: "printer"
+    description: "打印机和复印机区域"
+
+  休息区:
+    id: "area_lounge"
+    position: [18.0, 5.0]
+    floor: 1
+    area_type: "lounge"
+    description: "员工休息区"
+
+# ==================== 特殊位置 ====================
+special:
+  充电桩:
+    id: "charging_station"
+    position: [1.0, 1.0]
+    floor: 1
+    area_type: "charging"
+    description: "机器人充电桩位置"
+
+  入口:
+    id: "entrance"
+    position: [0.5, 2.0]
+    floor: 1
+    area_type: "entrance"
+    description: "办公室主入口"
+
+  电梯口:
+    id: "elevator"
+    position: [25.0, 8.0]
+    floor: 1
+    area_type: "elevator"
+    description: "电梯入口"
+
+# ==================== 别名映射 ====================
+# 支持自然语言查询
+aliases:
+  "张三": "张三工位"
+  "张三的工位": "张三工位"
+  "李四": "李四工位"
+  "李四的工位": "李四工位"
+  "王五": "王五工位"
+  "王五的工位": "王五工位"
+  "前台": "前台工位"
+  "大会议室": "会议室A"
+  "小会议室": "会议室B"
+  "茶水间": "茶水间"
+  "储物间": "储物间"
+  "打印机": "打印区"
+  "休息室": "休息区"
+  "充电": "充电桩"
+  "门口": "入口"

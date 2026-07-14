@@ -1,0 +1,30 @@
+# tests/fixtures/scenarios/fetch_object_success.yaml
+
+name: fetch_object_success
+description: 成功取物场景
+
+instruction:
+  type: text
+  content: "拿那个蓝色盒子给我"
+  session_id: "test_fetch_001"
+
+initial_physical_state:
+  robot_x: 0.0
+  robot_y: 0.0
+  robot_z: 0.0
+  gripper_width: 0.08
+  gripper_holding: false
+  grasped_object: null
+
+execution:
+  monitor_mode_id: 1
+  default_step_delay_s: 0.01
+  step_scenarios: {}
+
+expected:
+  final_status: SUCCEEDED
+  final_physical_state:
+    gripper_holding: true
+    grasped_object: "object_grabbed"
+  primitives_executed: 3
+  contract_violations: 0

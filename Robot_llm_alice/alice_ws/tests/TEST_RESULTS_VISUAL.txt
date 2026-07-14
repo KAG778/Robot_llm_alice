@@ -1,0 +1,243 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.19, pytest-9.0.2, pluggy-1.6.0 -- /home/hhs/miniconda3/envs/alice_llm_env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/hhs/workspace/projects/alice_ws
+plugins: launch-testing-1.0.13, ament-lint-0.12.14, ament-copyright-0.12.14, launch-pytest-1.0.13, asyncio-1.3.0, typeguard-4.4.1, anyio-4.12.1
+asyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 17 items
+
+tests/test_l0_l1_flow_visual.py::TestL0L1PipelineVisual::test_full_pipeline_fetch_object 
+======================================================================
+[1m[95m🧪 TEST: Full Pipeline - Fetch Object[0m
+======================================================================
+
+[1m📊 Pipeline Flow:[0m
+[90m──────────────────────────────────────────────────[0m
+  ┌─[[94mL0[0m] [1mIntentParser[0m
+  │   [90m解析自然语言→抽象意图[0m
+  │   [93m↓[0m
+  ├─[[94mL0.5[0m] [1mContextSelector[0m
+  │   [90m选择RAG/感知源[0m
+  │   [93m↓[0m
+  ├─[[94mL0.5[0m] [1mWorldContextInjector[0m
+  │   [90m注入世界上下文[0m
+  │   [93m↓[0m
+  ├─[[94mL1[0m] [1mEntityLinker[0m
+  │   [90m实体链接[0m
+  │   [93m↓[0m
+  └─[[94mL1[0m] [1mIntentRefiner[0m
+      [90m意图精炼[0m
+
+[1m📋 SETUP[0m
+[90m──────────────────────────────────────────────────[0m
+
+[96m📥 User Instruction:[0m
+  [96mtype[0m: voice
+  [96mcontent[0m: 去桌子上拿红色盒子给我
+  [96msession_id[0m: visual-test-001
+
+[1m🔹 STAGE 1: L0 IntentParser[0m
+[90m──────────────────────────────────────────────────[0m
+  [90mInput: shared['current_instruction'][0m
+  🔄 [93mIntentParserNode[0m → running
+  ✅ [92mIntentParserNode[0m → success
+  [90mOutput: shared['abstract_intent_sequence'][0m
+
+[1m🎯 Parsed Intent Sequence:[0m
+  [96mraw_input[0m: "去桌子上拿红色盒子给我"
+  [96mconfidence[0m: 0.3
+  [96mintents[0m:
+    ┌─ seq: 1
+    │  type: [93m定位类[0m
+    │  verb: 处理
+    └─ args: {'raw': '去桌子上拿红色盒子给我'}
+
+[1mAssertions:[0m
+  [92m✓[0m Result is not None
+  [92m✓[0m Result is AbstractIntentSequence
+  [92m✓[0m raw_input matches instruction
+  [92m✓[0m Stored in shared state
+
+[1m🔹 STAGE 2: L0.5 ContextSelector[0m
+[90m──────────────────────────────────────────────────[0m
+  [90mInput: shared['abstract_intent_sequence'][0m
+  🔄 [93mContextSelectorNode[0m → running
+  ✅ [92mContextSelectorNode[0m → success
+  [90mOutput: shared['context_selection'][0m
+
+[1m🔍 Selected Context Sources:[0m
+  [96mRAG sources[0m: ['semantic_rag']
+  [96mPerception sources[0m: ['vlm_object_search']
+  [96mreasoning[0m: fallback selection based on intent types
+
+[1mAssertions:[0m
+  [92m✓[0m Result is ContextSelection
+  [92m✓[0m At least one RAG selected
+  [92m✓[0m At least one perception selected
+  [92m✓[0m Stored in shared state
+
+[1m🔹 STAGE 3: L0.5 WorldContextInjector[0m
+[90m──────────────────────────────────────────────────[0m
+  [90mInput: shared['abstract_intent_sequence'], shared['context_selection'][0m
+  🔄 [93mWorldContextInjectorNode[0m → running
+  ✅ [92mWorldContextInjectorNode[0m → success
+  [90mOutput: shared['aligned_intent_sequence'][0m
+
+[1m🔗 Aligned Intent Sequence:[0m
+  [96mintents[0m: 1 item(s)
+    → [定位类] 处理 {'raw': '去桌子上拿红色盒子给我'}
+  [96maligned_entities[0m:
+    [90m(none)[0m
+
+[1mAssertions:[0m
+  [92m✓[0m Result is AlignedIntentSequence
+  [92m✓[0m Has aligned intents
+  [92m✓[0m Stored in shared state
+
+[1m🔹 STAGE 4: L1 EntityLinker[0m
+[90m──────────────────────────────────────────────────[0m
+  [90mInput: shared['aligned_intent_sequence'], shared['current_instruction'][0m
+  🔄 [93mEntityLinkerNode[0m → running
+  ✅ [92mEntityLinkerNode[0m → success
+  [90mOutput: shared['Session_Context']['current_entities'][0m
+
+[92m📤 Linked Entities:[0m
+  [96mtarget[0m: 红色_盒子
+  [96mlocation[0m: 桌子
+
+[1mAssertions:[0m
+  [92m✓[0m Result is dict
+  [92m✓[0m Stored in Session_Context
+
+[1m🔹 STAGE 5: L1 IntentRefiner[0m
+[90m──────────────────────────────────────────────────[0m
+  [90mInput: shared['aligned_intent_sequence'], shared['current_instruction'][0m
+  🔄 [93mIntentRefinerNode[0m → running
+  ✅ [92mIntentRefinerNode[0m → success
+  [90mOutput: shared['current_intent'][0m
+
+[92m📤 Final Intent:[0m
+  [96mintent_type[0m: fetch_object
+  [96mslots[0m:
+    [96mtarget[0m: 红色_盒子
+    [96mlocation[0m: 桌子
+    [96mraw[0m: 去桌子上拿红色盒子给我
+  [96mconfidence[0m: 0.9
+  [96mneeds_clarification[0m: False
+
+[1mAssertions:[0m
+  [92m✓[0m Result is not None
+  [92m✓[0m Has intent_type
+  [92m✓[0m Has slots
+
+[1m📊 Data Flow Summary:[0m
+[90m──────────────────────────────────────────────────[0m
+  [96mInstruction[0m: "去桌子上拿红色盒子给我"
+      [93m↓[0m
+  [96mIntentSequence[0m: 1 intent(s), confidence=0.3
+      [93m↓[0m
+  [96mContextSelection[0m: RAGs=['semantic_rag'], Perceptions=['vlm_object_search']
+      [93m↓[0m
+  [96mAlignedSequence[0m: 1 intent(s), 0 entity(s)
+      [93m↓[0m
+  [96mLinkedEntities[0m: {'target': '红色_盒子', 'location': '桌子'}
+      [93m↓[0m
+  [96mFinalIntent[0m: type=fetch_object, slots={'target': '红色_盒子', 'location': '桌子', 'raw': '去桌子上拿红色盒子给我'}
+
+[90m──────────────────────────────────────────────────[0m
+[92m[1m✅ TEST PASSED[0m
+======================================================================
+
+PASSED
+tests/test_l0_l1_flow_visual.py::TestL0L1PipelineVisual::test_stop_command_pipeline 
+======================================================================
+[1m[95m🧪 TEST: Stop Command Pipeline[0m
+======================================================================
+
+[96m📥 User Instruction:[0m
+  [96mcontent[0m: 停
+
+[1mPipeline Execution:[0m
+[90m──────────────────────────────────────────────────[0m
+  ✅ [92mIntentParserNode[0m → success
+  [93m→[0m [L0] [96mintent_type[0m: 定位类
+  ✅ [92mContextSelectorNode[0m → success
+  [93m→[0m [L0.5] [96mselected_rags[0m: list(1 items)
+  ✅ [92mWorldContextInjectorNode[0m → success
+  ✅ [92mEntityLinkerNode[0m → success
+  ✅ [92mIntentRefinerNode[0m → success
+
+[92m📤 Final Intent:[0m
+  [96mintent_type[0m: fetch_object
+  [96mslots[0m:
+    [96mraw[0m: 停
+  [96mconfidence[0m: 0.9
+  [96mneeds_clarification[0m: False
+
+[1mAssertions:[0m
+  [92m✓[0m Final intent produced
+  [92m✓[0m Intent type is valid
+
+[90m──────────────────────────────────────────────────[0m
+[92m[1m✅ TEST PASSED[0m
+======================================================================
+
+PASSED
+tests/test_l0_l1_flow_visual.py::TestL0L1PipelineVisual::test_navigation_command_pipeline 
+======================================================================
+[1m[95m🧪 TEST: Navigation Command Pipeline[0m
+======================================================================
+
+[96m📥 User Instruction:[0m
+  [96mcontent[0m: 去厨房
+
+[1mData Flow Trace:[0m
+[90m──────────────────────────────────────────────────[0m
+  [94m[L0][0m IntentParser
+      Input:  "去厨房"
+      Output: 定位类 → 处理
+      [93m↓[0m
+  [94m[L0.5][0m ContextSelector
+      RAGs: ['semantic_rag']
+      Perceptions: ['vlm_object_search']
+      [93m↓[0m
+  [94m[L0.5][0m WorldContextInjector
+      Aligned entities: []
+      [93m↓[0m
+  [94m[L1][0m EntityLinker
+      Entities: {}
+      [93m↓[0m
+  [94m[L1][0m IntentRefiner
+      Final: fetch_object (confidence: 0.9)
+
+[1mAssertions:[0m
+  [92m✓[0m At least one perception selected
+  [92m✓[0m Final intent produced
+
+[90m──────────────────────────────────────────────────[0m
+[92m[1m✅ TEST PASSED[0m
+======================================================================
+
+PASSED
+tests/test_intent_parser.py::TestIntentParserNode::test_fallback_parse_without_llm PASSED
+tests/test_intent_parser.py::TestIntentParserNode::test_fallback_parse_returns_locate_type PASSED
+tests/test_intent_parser.py::TestIntentParserNode::test_none_instruction_returns_none PASSED
+tests/test_intent_parser.py::TestIntentParserNode::test_post_stores_result_in_shared PASSED
+tests/test_context_selector.py::TestContextSelectorNode::test_fallback_select_for_locate_intent PASSED
+tests/test_context_selector.py::TestContextSelectorNode::test_fallback_select_for_grasp_intent PASSED
+tests/test_context_selector.py::TestContextSelectorNode::test_fallback_select_for_move_intent PASSED
+tests/test_context_selector.py::TestContextSelectorNode::test_empty_intent_sequence_returns_empty_selection PASSED
+tests/test_context_selector.py::TestContextSelectorNode::test_post_stores_result_in_shared PASSED
+tests/test_world_context_injector.py::TestWorldContextInjectorNode::test_extract_entities_from_intents PASSED
+tests/test_world_context_injector.py::TestWorldContextInjectorNode::test_basic_execution_without_ports PASSED
+tests/test_world_context_injector.py::TestWorldContextInjectorNode::test_none_intent_sequence_returns_none PASSED
+tests/test_world_context_injector.py::TestWorldContextInjectorNode::test_post_stores_result_in_shared PASSED
+tests/test_world_context_injector.py::TestWorldContextInjectorNode::test_concurrent_execution PASSED
+
+=============================== warnings summary ===============================
+brain/schemas/shared_state.py:35
+brain/schemas/shared_state.py:48
+  Warning: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 17 passed, 2 warnings in 0.05s ========================

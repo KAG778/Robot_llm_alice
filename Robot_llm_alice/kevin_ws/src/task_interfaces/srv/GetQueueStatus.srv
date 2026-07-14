@@ -1,0 +1,7 @@
+---
+uint32 total_tasks
+uint32 pending_tasks
+uint32 running_tasks
+uint32 completed_tasks
+uint32 failed_tasks
+Task[] tasks

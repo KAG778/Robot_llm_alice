@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.claude/
+.mic_device
+key.md
+*.egg-info/
+.env

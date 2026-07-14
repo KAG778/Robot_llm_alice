@@ -1,0 +1,5 @@
+# 意图 → 脚本优先级（数值越小越先执行；同级保持用户语序）
+script_priority:
+  patrol: 10
+  fetch_deliver: 10
+  unsupported: 99

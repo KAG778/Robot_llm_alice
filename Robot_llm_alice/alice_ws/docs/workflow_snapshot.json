@@ -1,0 +1,170 @@
+{
+  "workflow_id": "main_flow",
+  "nodes": [
+    {
+      "id": "L1_EntityLinker",
+      "label": "L1 EntityLinker",
+      "layer": "L1"
+    },
+    {
+      "id": "L1_IntentRefiner",
+      "label": "L1 IntentRefiner",
+      "layer": "L1"
+    },
+    {
+      "id": "L2_ConflictAnalyzer",
+      "label": "L2 ConflictAnalyzer",
+      "layer": "L2"
+    },
+    {
+      "id": "L2_SafetyValidator",
+      "label": "L2 SafetyValidator",
+      "layer": "L2"
+    },
+    {
+      "id": "L3_SkillScheduler",
+      "label": "L3 SkillScheduler",
+      "layer": "L3"
+    },
+    {
+      "id": "L3_SkillExecutor",
+      "label": "L3 SkillExecutor",
+      "layer": "L3"
+    },
+    {
+      "id": "L3_Listener",
+      "label": "L3 DAG Listener",
+      "layer": "L3"
+    },
+    {
+      "id": "L3_FeedbackHandler",
+      "label": "L3 FeedbackHandler",
+      "layer": "L3"
+    },
+    {
+      "id": "L3_Replanner",
+      "label": "L3 Replanner",
+      "layer": "L3"
+    },
+    {
+      "id": "Flow_Clarification",
+      "label": "Flow Clarification",
+      "layer": "Flow"
+    },
+    {
+      "id": "Flow_Safety",
+      "label": "Flow Safety",
+      "layer": "Flow"
+    },
+    {
+      "id": "Flow_Replan",
+      "label": "Flow Replan",
+      "layer": "Flow"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "L1_EntityLinker",
+      "target": "L1_IntentRefiner"
+    },
+    {
+      "id": "e2",
+      "source": "L1_IntentRefiner",
+      "target": "L2_ConflictAnalyzer"
+    },
+    {
+      "id": "e3",
+      "source": "L2_ConflictAnalyzer",
+      "target": "Flow_Clarification",
+      "label": "clarify"
+    },
+    {
+      "id": "e4",
+      "source": "L2_ConflictAnalyzer",
+      "target": "Flow_Replan",
+      "label": "override"
+    },
+    {
+      "id": "e5",
+      "source": "L2_ConflictAnalyzer",
+      "target": "L2_SafetyValidator"
+    },
+    {
+      "id": "e6",
+      "source": "L2_SafetyValidator",
+      "target": "Flow_Clarification",
+      "label": "clarify"
+    },
+    {
+      "id": "e7",
+      "source": "L2_SafetyValidator",
+      "target": "Flow_Safety",
+      "label": "invalid"
+    },
+    {
+      "id": "e8",
+      "source": "L2_SafetyValidator",
+      "target": "L3_SkillScheduler"
+    },
+    {
+      "id": "e9",
+      "source": "L3_SkillScheduler",
+      "target": "L3_SkillExecutor",
+      "label": "execute"
+    },
+    {
+      "id": "e10",
+      "source": "L3_SkillScheduler",
+      "target": "L3_Listener",
+      "label": "wait"
+    },
+    {
+      "id": "e11",
+      "source": "L3_SkillExecutor",
+      "target": "L3_Listener"
+    },
+    {
+      "id": "e12",
+      "source": "L3_Listener",
+      "target": "L3_FeedbackHandler",
+      "label": "feedback"
+    },
+    {
+      "id": "e13",
+      "source": "L3_Listener",
+      "target": "L3_SkillScheduler",
+      "label": "dag_complete"
+    },
+    {
+      "id": "e14",
+      "source": "L3_FeedbackHandler",
+      "target": "L3_SkillScheduler",
+      "label": "continue/task_completed"
+    },
+    {
+      "id": "e15",
+      "source": "L3_FeedbackHandler",
+      "target": "L3_Replanner",
+      "label": "replan"
+    },
+    {
+      "id": "e16",
+      "source": "L3_Replanner",
+      "target": "L3_SkillExecutor",
+      "label": "retry/substitute"
+    },
+    {
+      "id": "e17",
+      "source": "L3_Replanner",
+      "target": "L3_SkillScheduler",
+      "label": "skip"
+    },
+    {
+      "id": "e18",
+      "source": "Flow_Replan",
+      "target": "L3_SkillExecutor",
+      "label": "execute"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "ID": "",
+  "skills": [
+    {
+      "skill_id": 6,
+      "params": {
+        "switch_id": "$switch"
+      }
+    }
+  ]
+}

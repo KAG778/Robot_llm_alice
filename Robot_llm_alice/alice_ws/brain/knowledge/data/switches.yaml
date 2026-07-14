@@ -1,0 +1,156 @@
+# brain/knowledge/data/switches.yaml
+# 开关知识库 - 提供开关位置和配置
+#
+# 用途: TURN_OFF_LIGHT skill 的 switch_id 参数
+# 维护说明: 新增开关时，需要在 ROS 层同步配置 TCP 参数
+
+# ==================== 灯光开关 ====================
+lights:
+  办公区A灯:
+    id: "light_office_a"
+    type: "light"
+    position: [8.0, 5.0]
+    height: 1.2                       # 开关高度 (米)
+    switch_type: "rocker"             # 翘板开关
+    tcp_config:
+      approach_offset: [0.0, -0.3, 0.0]  # 接近偏移
+      press_depth: 0.02               # 按压深度
+      press_force: 5.0                # 按压力度 (N)
+    area: "办公区A"
+    description: "办公区A主灯开关"
+
+  办公区B灯:
+    id: "light_office_b"
+    type: "light"
+    position: [12.0, 10.0]
+    height: 1.2
+    switch_type: "rocker"
+    tcp_config:
+      approach_offset: [0.0, -0.3, 0.0]
+      press_depth: 0.02
+      press_force: 5.0
+    area: "办公区B"
+    description: "办公区B主灯开关"
+
+  会议室A灯:
+    id: "light_meeting_a"
+    type: "light"
+    position: [19.5, 14.5]
+    height: 1.2
+    switch_type: "touch"              # 触摸开关
+    tcp_config:
+      approach_offset: [0.0, -0.2, 0.0]
+      press_depth: 0.01
+      press_force: 2.0
+    area: "会议室A"
+    description: "会议室A灯光开关"
+
+  会议室B灯:
+    id: "light_meeting_b"
+    type: "light"
+    position: [21.5, 9.5]
+    height: 1.2
+    switch_type: "touch"
+    tcp_config:
+      approach_offset: [0.0, -0.2, 0.0]
+      press_depth: 0.01
+      press_force: 2.0
+    area: "会议室B"
+    description: "会议室B灯光开关"
+
+  茶水间灯:
+    id: "light_pantry"
+    type: "light"
+    position: [5.5, 3.5]
+    height: 1.2
+    switch_type: "rocker"
+    tcp_config:
+      approach_offset: [0.0, -0.3, 0.0]
+      press_depth: 0.02
+      press_force: 5.0
+    area: "茶水间"
+    description: "茶水间灯光开关"
+
+  走廊灯:
+    id: "light_corridor"
+    type: "light"
+    position: [15.0, 8.0]
+    height: 1.2
+    switch_type: "rocker"
+    tcp_config:
+      approach_offset: [0.0, -0.3, 0.0]
+      press_depth: 0.02
+      press_force: 5.0
+    area: "走廊"
+    description: "走廊灯光开关"
+
+# ==================== 空调开关 ====================
+air_conditioners:
+  办公区空调:
+    id: "ac_office"
+    type: "air_conditioner"
+    position: [10.0, 8.0]
+    height: 1.3
+    switch_type: "panel"              # 面板控制
+    tcp_config:
+      approach_offset: [0.0, -0.25, 0.0]
+      press_depth: 0.015
+      press_force: 3.0
+    area: "办公区"
+    description: "办公区空调控制面板"
+    buttons:
+      power: [0.0, 0.0]               # 电源按钮相对位置
+      temp_up: [0.03, 0.0]
+      temp_down: [-0.03, 0.0]
+
+  会议室空调:
+    id: "ac_meeting"
+    type: "air_conditioner"
+    position: [20.0, 12.0]
+    height: 1.3
+    switch_type: "panel"
+    tcp_config:
+      approach_offset: [0.0, -0.25, 0.0]
+      press_depth: 0.015
+      press_force: 3.0
+    area: "会议室"
+    description: "会议室空调控制面板"
+
+# ==================== 开关类型配置 ====================
+switch_types:
+  rocker:
+    name: "翘板开关"
+    default_press_depth: 0.02
+    default_press_force: 5.0
+    operation: "press"
+
+  touch:
+    name: "触摸开关"
+    default_press_depth: 0.01
+    default_press_force: 2.0
+    operation: "touch"
+
+  panel:
+    name: "面板开关"
+    default_press_depth: 0.015
+    default_press_force: 3.0
+    operation: "press"
+
+  button:
+    name: "按钮开关"
+    default_press_depth: 0.02
+    default_press_force: 4.0
+    operation: "press"
+
+# ==================== 别名映射 ====================
+aliases:
+  "办公区的灯": "light_office_a"
+  "办公区A的灯": "light_office_a"
+  "办公区B的灯": "light_office_b"
+  "会议室的灯": "light_meeting_a"
+  "大会议室的灯": "light_meeting_a"
+  "小会议室的灯": "light_meeting_b"
+  "茶水间的灯": "light_pantry"
+  "走廊的灯": "light_corridor"
+  "办公区空调": "ac_office"
+  "会议室空调": "ac_meeting"
